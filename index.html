@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Bilgi Yarışması • Uşak Afyon Kütahya Denizli</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5b3dff">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bilgi Yarışması">
+<title>Bilgi Yarışması</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -226,6 +233,8 @@ details.how summary{cursor:pointer;font-weight:800;color:#fff}
 .rep{display:block;margin:10px auto 0;background:none;border:0;color:var(--mut);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
 .daily{width:100%;margin:12px 0 0;background:linear-gradient(120deg,rgba(255,191,63,.22),rgba(255,106,125,.18));border-color:rgba(255,191,63,.5)}
 .newrec{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:12px;background:var(--gold);color:#2b1a00;font-weight:900}
+.logo{text-align:center;margin:-34px 0 6px}.logo img{width:min(68vw,270px);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));animation:logoIn .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes logoIn{from{transform:scale(.7) translateY(10px);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -353,8 +362,8 @@ function renderHome(){
   const mp=!!db&&fbOnline;
   const conn=!fbReady?"Bağlantı kuruluyor…":(mp?"🟢 Çok oyunculu hazır":"⚪ Çok oyunculu için internet bağlantısı gerekli; tekli ve eşli mod çalışır");
   app.innerHTML=`<div class="enter">
-  <div class="topbar"><span style="font-size:26px">🏆</span><button class="icon" id="snd">${SND.on?"🔊":"🔇"}</button></div>
-  <h1 class="hero">Bilgi<br><span class="grad">Yarışması</span></h1>
+  <div class="topbar"><span></span><button class="icon" id="snd">${SND.on?"🔊":"🔇"}</button></div>
+  <div class="logo"><img src="logo.png" alt="Bilgi Yarışması" onerror="this.parentNode.outerHTML='<h1 class=&quot;hero&quot;>Bilgi<br><span class=&quot;grad&quot;>Yarışması</span></h1>'"></div>
   <p class="sub">81 ilden memleket soruları, sözel mantık, bayraklar, emoji bulmacalar, tarih, coğrafya, bilim ve daha fazlası: <b>${Q.length.toLocaleString("tr-TR")}</b> soru. Arkadaşlarınla canlı yarış!</p>
   <div class="card"><label>Adın</label><input id="nm" maxlength="14" placeholder="Örn. Mehmet" value="${esc(me.n)}">
     <label style="margin-top:14px">Avatarın</label><div class="avs">${AV.map(a=>`<div class="av ${a===me.a?"on":""}" data-a="${a}">${a}</div>`).join("")}</div></div>
@@ -789,5 +798,6 @@ function drawDuel(){
 
 renderHome();
 </script>
+<script>if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
 </html>
