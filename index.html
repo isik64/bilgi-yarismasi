@@ -255,6 +255,25 @@ details.how summary{cursor:pointer;font-weight:800;color:#fff}
 .tmbox.tr{box-shadow:inset 0 0 0 1.5px rgba(255,106,125,.5)}.tmbox.tb{box-shadow:inset 0 0 0 1.5px rgba(90,149,255,.55)}
 .tmbox.lead{background:rgba(255,200,61,.12)}
 .tmbox b{display:block;font-size:15px}.tmbox .tms{display:block;font-size:28px;font-weight:900;color:var(--gold)}.tmbox small{color:var(--mut);font-size:12px;font-weight:800}
+.vt{text-align:center;margin:8px 0 4px;font-size:22px;font-weight:900}
+.vgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0;transition:min-height .4s}
+.vgrid.ringon{min-height:230px;align-items:center;align-content:center}
+.vbox{position:relative;overflow:hidden;width:calc(50% - 5px);height:96px;border-radius:18px;border:1.5px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .5s cubic-bezier(.2,1.3,.4,1),opacity .45s,box-shadow .15s,background .15s}
+.vbox:active{transform:scale(.97)}
+.vbox .ve{font-size:32px;position:relative;transition:opacity .4s}.vbox b{position:relative;font-size:14.5px;font-weight:900;transition:opacity .4s}
+.vbox .vp{position:relative;font-weight:900;font-size:12.5px;opacity:0;transition:opacity .4s}
+.vbox.mine{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold),0 0 18px rgba(255,200,61,.35)}
+.vf{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,rgba(70,140,255,.85),rgba(90,200,255,.45));transition:height 1.1s cubic-bezier(.3,.8,.3,1)}
+.vf::before{content:"";position:absolute;left:-10%;right:-10%;top:-5px;height:10px;border-radius:50%;background:rgba(150,215,255,.7);animation:wave 1.2s ease-in-out infinite}
+@keyframes wave{50%{transform:translateX(5%) scaleY(.6)}}
+.vbox.rev .ve,.vbox.rev b{opacity:.55}.vbox.rev .vp{opacity:1}
+.vbox.out{transform:scale(0);opacity:0;pointer-events:none}
+.vbox.gone{display:none}
+.vbox.ring{transform:scale(1.08)}
+.vbox.lit{background:rgba(255,200,61,.28);box-shadow:inset 0 0 0 3px var(--gold),0 0 26px rgba(255,200,61,.7)}
+.vbox.lit .ve,.vbox.lit b{opacity:1}
+.vbox.win{transform:scale(1.2);box-shadow:inset 0 0 0 3px var(--gold),0 0 36px rgba(255,200,61,.85)}
+.vbox.win .ve,.vbox.win b{opacity:1}
 .daily{width:100%;margin:12px 0 0;background:linear-gradient(120deg,rgba(255,191,63,.22),rgba(255,106,125,.18));border-color:rgba(255,191,63,.5)}
 .newrec{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:12px;background:var(--gold);color:#2b1a00;font-weight:900}
 .logo{text-align:center;margin:-34px 0 6px}.logo img{width:min(68vw,270px);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));animation:logoIn .7s cubic-bezier(.2,1.4,.4,1) both}
@@ -362,7 +381,8 @@ function settingsHTML(set){
   <label>Soru sayısı</label><div class="chips">${[10,15,20,30].map(n=>chip("n",n,n)).join("")}</div>
   <label>Soru başına süre</label><div class="chips">${[[10,"⚡ 10 sn"],[15,"15 sn"],[20,"20 sn"],[30,"30 sn"]].map(([t,l])=>chip("t",t,l)).join("")}</div>${"g" in set?`
   <label>Sonraki soruya geçiş</label><div class="chips">${[5,6,7,8,9].map(g=>chip("g",g,g+" sn")).join("")}</div>`:""}${"tm" in set?`
-  <label>Oyun türü</label><div class="chips">${chip("tm",0,"👤 Herkes tek")}${chip("tm",1,"🤝 Takım (🔴/🔵)")}</div>`:""}`;
+  <label>Oyun türü</label><div class="chips">${chip("tm",0,"👤 Herkes tek")}${chip("tm",1,"🤝 Takım (🔴/🔵)")}</div>`:""}${"rk" in set?`
+  <label>Konu seçimi</label><div class="chips">${chip("rk",0,"🎲 Yukarıdaki konu")}${chip("rk",1,"🥊 Rekabet: her soruda oylama")}</div>`:""}`;
 }
 function bindSettings(set,onChange){
   app.querySelectorAll(".chip[data-k]").forEach(b=>b.onclick=()=>{ sfx.tap(); const k=b.dataset.k;
@@ -373,7 +393,7 @@ function bindSettings(set,onChange){
 const FB_URL="https://bilgi-yarismasi64-default-rtdb.europe-west1.firebasedatabase.app";
 let db=null, fbReady=false, fbOnline=false, offset=0, roomRef=null, myRef=null, isHost=false, code=null, myPeer="me", hostOn=true;
 let me={n:store("by_n")||"",a:store("by_a")||AV[Math.floor(Math.random()*AV.length)]};
-let S=null, H={ans:{},x2used:{},betUsed:{},tmReq:{},timer:null,present:new Set()};
+let S=null, H={ans:{},x2used:{},betUsed:{},tmReq:{},votes:{},used:new Set(),timer:null,present:new Set()};
 let L={gid:null,qn:-1,pick:null,used5050:false,usedX2:false,x2:false,usedBet:false,bet:false,hide:[]};
 let renderKey="", raf=null, view="home", joinErr="", lastPhase="", wTimer=null;
 let DU=null, DSET={n:10,t:20,cat:"ALL"}, DP=[{n:"",a:""},{n:"Oyuncu 2",a:"🐯"}];
@@ -410,11 +430,11 @@ function renderHome(){
     <div class="status">${conn}</div></div>
   <div class="row2">
     <button class="mode tile" id="bSolo"><span>🙋</span><b>Tekli Mod</b><small>Kendini dene, rekorunu kır</small></button>
-    <button class="mode tile" id="bDuel"><span>⚔️</span><b>Eşli Mod</b><small>Tek telefonda karşılıklı düello</small></button></div>
+    <button class="mode tile" id="bDuel"><span>⚔️</span><b>Karşı Karşıya</b><small>Tek telefonda iki kişi, yüz yüze düello</small></button></div>
   ${(()=>{ let d=null; try{d=JSON.parse(store("by_daily_"+todayKey())||"null")}catch(e){} return `<button class="mode tile daily" id="bDaily"><span>📅</span><b>Günün Yarışması</b><small>${d?`Bugünkü sonucun: ${d.ok}/10 • ${d.s} puan. Tekrar oynayabilirsin (ilk sonuç sayılır).`:"Herkese bugün aynı 10 soru. Skorunu paylaş, kim daha iyi?"}</small></button>`; })()}
   <button class="btn sec" id="bLig" ${mp?"":"disabled"}>🏆 Haftalık lig</button>
   ${joinErr?`<div class="err">${esc(joinErr)}</div>`:""}
-  <details class="how"><summary>Puanlama nasıl?</summary>Doğru cevap 500 puan, hızına göre +500'e kadar bonus. Üst üste doğrularda 🔥 seri bonusu (+100, +200, +300). Her oyunda bir kez <b>✂️ 50:50</b>, bir kez <b>⚡ 2x puan</b> ve bir kez <b>🎯 Bahis</b> jokeri (puanının dörtte birini ortaya koyarsın: bilirsen o kadar kazanırsın, bilemezsen kaybedersin). Odada 3+ kişiyle, az kişinin bildiği soruda <b>💎 Az bilinen</b> bonusu (+300'e kadar). <b>⚡ 10 sn</b> seçilirse hızlı tur: yalnızca kısa sorular. <b>🤝 Takım</b> modunda takım puanı üyelerin ortalamasıdır; takımdaki herkes doğru bilirse herkese <b>+200 tam takım</b> bonusu. <b>Son soru çift puanlı</b>, sona kadar her şey değişebilir! Odada emoji ile tepki verebilirsiniz. Daha önce çıkan sorular bu telefonda tekrar gelmez. Odayı kuran ayarları seçer; diğerleri 4 haneli kodla katılır. Odayı kuran telefonun ekranı oyun boyunca açık kalmalı.</details>
+  <details class="how"><summary>Puanlama nasıl?</summary>Doğru cevap 500 puan, hızına göre +500'e kadar bonus. Üst üste doğrularda 🔥 seri bonusu (+100, +200, +300). Her oyunda bir kez <b>✂️ 50:50</b>, bir kez <b>⚡ 2x puan</b> ve bir kez <b>🎯 Bahis</b> jokeri (puanının dörtte birini ortaya koyarsın: bilirsen o kadar kazanırsın, bilemezsen kaybedersin). Odada 3+ kişiyle, az kişinin bildiği soruda <b>💎 Az bilinen</b> bonusu (+300'e kadar). <b>⚡ 10 sn</b> seçilirse hızlı tur: yalnızca kısa sorular. <b>🥊 Rekabet</b> modunda her sorudan önce 5 konu arasından oylama yapılır; sonuncunun oyu 1,5 sayılır. <b>🤝 Takım</b> modunda takım puanı üyelerin ortalamasıdır; takımdaki herkes doğru bilirse herkese <b>+200 tam takım</b> bonusu. <b>Son soru çift puanlı</b>, sona kadar her şey değişebilir! Odada emoji ile tepki verebilirsiniz. Daha önce çıkan sorular bu telefonda tekrar gelmez. Odayı kuran ayarları seçer; diğerleri 4 haneli kodla katılır. Odayı kuran telefonun ekranı oyun boyunca açık kalmalı.</details>
   </div>`;
   app.querySelectorAll(".av").forEach(el=>el.onclick=()=>{sfx.tap();me.a=el.dataset.a;app.querySelectorAll(".av").forEach(x=>x.classList.toggle("on",x===el))});
   $("snd").onclick=()=>{SND.on=!SND.on;store("by_snd",SND.on?"1":"0");$("snd").textContent=SND.on?"🔊":"🔇";sfx.tap()};
@@ -426,7 +446,7 @@ function renderHome(){
   $("bDuel").onclick=()=>{ const n=clean($("nm").value); if(n){me.n=n;store("by_n",n)} store("by_a",me.a); sfx.tap(); duelSetup(); };
 }
 // bağlantı değişince ana ekranı baştan çizme (logo/animasyon titremesin); yalnızca durum ve düğmeleri güncelle
-const connText=()=>!fbReady?"Bağlantı kuruluyor…":(db&&fbOnline?"🟢 Çok oyunculu hazır":"⚪ Çok oyunculu için internet bağlantısı gerekli; tekli ve eşli mod çalışır");
+const connText=()=>!fbReady?"Bağlantı kuruluyor…":(db&&fbOnline?"🟢 Çok oyunculu hazır":"⚪ Çok oyunculu için internet bağlantısı gerekli; tekli ve karşı karşıya mod çalışır");
 function homeConn(){ const mp=!!db&&fbOnline; ["bHost","bJoin","bLig"].forEach(i=>{const b=$(i); if(b) b.disabled=!mp}); const st=app.querySelector(".status"); if(st) st.textContent=connText(); }
 function saveMe(){
   const n=clean($("nm").value);
@@ -448,7 +468,7 @@ async function createRoom(solo,daily){
       roomRef.child("players").on("value",s=>hostPlayers(s.val()||{}));
     }catch(e){ isHost=false; roomRef=null; myRef=null; joinErr="Oda açılamadı. İnternet bağlantını kontrol edip tekrar dene."; return renderHome(); }
   } else code="solo";
-  S={v:3,gid:rid(),code,solo:!!solo,hn:me.n,phase:"lobby",set:solo?{n:10,t:20,cat:"ALL",g:9}:{n:10,t:20,cat:"ALL",g:9,tm:0},tmA:{},qn:0,total:0,qid:0,perm:[0,1,2,3],ac:0,pc:1,sc:{},dist:null};
+  S={v:3,gid:rid(),code,solo:!!solo,hn:me.n,phase:"lobby",set:solo?{n:10,t:20,cat:"ALL",g:9}:{n:10,t:20,cat:"ALL",g:9,tm:0,rk:0},tmA:{},qn:0,total:0,qid:0,perm:[0,1,2,3],ac:0,pc:1,sc:{},dist:null};
   S.sc[myPeer]={n:me.n,a:me.a,s:0,st:0,r:null,prev:0,ok:0,fast:0};
   H.present=new Set([myPeer]);
   if(daily){ S.daily=todayKey(); S.set={n:10,t:20,cat:"ALL",g:9}; return startGame(); }
@@ -460,7 +480,8 @@ function broadcast(){
   if(S.openAt) st.openAtS=S.openAt+offset;
   if(S.deadline) st.deadlineS=S.deadline+offset;
   if(S.nextAt) st.nextAtS=S.nextAt+offset;
-  delete st.openAt; delete st.deadline; delete st.nextAt;
+  if(S.vend) st.vendS=S.vend+offset;
+  delete st.openAt; delete st.deadline; delete st.nextAt; delete st.vend;
   roomRef.child("state").set(plain(st)).catch(()=>{});
 }
 function hostPlayers(all){
@@ -472,6 +493,8 @@ function hostPlayers(all){
     if(!S.sc[id]){ S.sc[id]={n:clean(pr.n),a:clean(pr.a,8)||"🙂",s:0,st:0,r:null,prev:0,ok:0,fast:0}; joined=true; }
     else { S.sc[id].n=clean(pr.n); S.sc[id].a=clean(pr.a,8)||"🙂"; }
     if(typeof pr.tm==="string"&&pr.tm!==H.tmReq[id]){ H.tmReq[id]=pr.tm; if("rb".includes(pr.tm[0])) S.tmA[id]=pr.tm[0]; }
+    const v=pr.vote;
+    if(S.phase==="vote"&&v&&v.gid===S.gid&&v.q===S.qn&&Number.isInteger(v.c)&&v.c>=0&&v.c<S.vote.length&&Date.now()<=S.vend+300) H.votes[id]=v.c;
     const a=pr.ans;
     if(S.phase==="question"&&a&&a.gid===S.gid&&a.q===S.qn&&!H.ans[id]&&Number.isInteger(a.c)&&a.c>=0&&a.c<4) recordAnswer(id,a);
   }
@@ -480,7 +503,8 @@ function hostPlayers(all){
   autoTeams();
   H.present=present; S.pc=present.size;
   if(joined&&S.phase==="lobby") sfx.join();
-  maybeEnd(); broadcast(); render();
+  if(S.phase==="vote") S.vac=Object.keys(H.votes).filter(id=>present.has(id)).length;
+  maybeEnd(); maybeEndVote(); broadcast(); render();
 }
 // ---------- takım modu ----------
 const TM={r:["🔴","Kırmızı"],b:["🔵","Mavi"]}, TEAMB=200;
@@ -506,10 +530,10 @@ function recordAnswer(id,a){
 function maybeEnd(){ if(S.phase!=="question") return false; for(const id of H.present) if(!H.ans[id]) return false; setTimeout(endQuestion,300); return false; }
 function startGame(){
   if(teamOn()){ autoTeams(); const c=teamCount(); if(!c.r||!c.b) shuffleTeams(); }
-  S.order=S.daily?dailyOrder():buildOrder(S.set.cat,S.set.n,S.set.t); S.saved=false;
-  S.total=S.order.length; S.gid=rid(); H.x2used={}; H.betUsed={};
+  S.order=S.daily?dailyOrder():rkOn()?[]:buildOrder(S.set.cat,S.set.n,S.set.t); S.saved=false;
+  S.total=rkOn()?S.set.n:S.order.length; H.used=new Set(); S.gid=rid(); H.x2used={}; H.betUsed={};
   for(const id in S.sc) Object.assign(S.sc[id],{s:0,st:0,r:null,prev:0,ok:0,fast:0,h:"",mx:0,wr:0});
-  nextQuestion(0);
+  if(rkOn()) startVote(0); else nextQuestion(0);
 }
 function nextQuestion(i){
   clearTimeout(H.timer);
@@ -545,9 +569,82 @@ function endQuestion(){
   H.timer=setTimeout(advance,S.rv);
   broadcast(); render();
 }
+// ---------- 🥊 rekabet modu: her sorudan önce 5 konu arasından oylama ----------
+const VOTE_MS=8000;
+const rkOn=()=>!!(S&&!S.solo&&!S.daily&&S.set&&S.set.rk);
+const catPool=c=>{ const r=[]; Q.forEach((q,i)=>{ if(q.p===c&&okQ(q)&&okT(q,S.set.t)) r.push(i); }); return r; };
+function startVote(i){
+  clearTimeout(H.timer); S.qn=i; S.phase="vote"; S.dist=null; delete S.nextAt; H.votes={}; S.vac=0; S.vres=null;
+  const cands=CATS.map(c=>c[0]).filter(c=>!["ALL","YORE","KID"].includes(c)&&(FLAGS_OK||c!=="A")&&(c!=="K"||S.set.t===30)&&catPool(c).length>=5);
+  S.vote=shuffle(cands).slice(0,5);
+  // sonuncu sıradaki oyuncu(lar)ın oyu 1,5 sayılır (herkes eşitse yok)
+  S.vlast=null; const ids=[...H.present].filter(id=>S.sc[id]);
+  if(i>0&&ids.length>=2){ const sc=ids.map(id=>S.sc[id].s), mn=Math.min(...sc); if(Math.max(...sc)>mn) S.vlast=ids.filter(id=>S.sc[id].s===mn); }
+  for(const id in S.sc){ S.sc[id].r=null; S.sc[id].prev=S.sc[id].s; }
+  S.vend=Date.now()+VOTE_MS; H.timer=setTimeout(endVote,VOTE_MS+300);
+  broadcast(); render();
+}
+function maybeEndVote(){ if(!S||S.phase!=="vote") return; for(const id of H.present) if(H.votes[id]==null) return; clearTimeout(H.timer); H.timer=setTimeout(endVote,500); }
+function endVote(){
+  if(!S||S.phase!=="vote") return; clearTimeout(H.timer);
+  const w=S.vote.map(()=>0);
+  for(const id of H.present){ const c=H.votes[id]; if(c==null) continue; w[c]+=S.vlast&&S.vlast.includes(id)?1.5:1; }
+  const mx=Math.max(...w), tie=w.map((x,i)=>x===mx?i:-1).filter(i=>i>=0); // kimse oy vermezse 5'i birden berabere: rastgele
+  const win=tie[Math.floor(Math.random()*tie.length)];
+  const pool=catPool(S.vote[win]); S.order[S.qn]=(pickQ(pool.length?pool:Q.map((q,i)=>i),1,H.used))[0];
+  S.vres={w,tie,win}; S.phase="vpick"; delete S.vend;
+  H.timer=setTimeout(()=>nextQuestion(S.qn),tie.length>1?5800:3400);
+  broadcast(); render();
+}
+function castVote(i){
+  if(!S||S.phase!=="vote"||Date.now()>S.vend) return;
+  L.vote={gid:S.gid,q:S.qn,c:i}; sfx.tap(); buzz(20);
+  app.querySelectorAll(".vbox").forEach(b=>b.classList.toggle("mine",+b.dataset.v===i));
+  if(isHost){ H.votes[myPeer]=i; S.vac=Object.keys(H.votes).filter(id=>H.present.has(id)).length; maybeEndVote(); broadcast(); render(); }
+  else if(myRef) myRef.update({vote:L.vote}).catch(()=>{});
+}
+const catLbl=c=>{ const t=(CATS.find(x=>x[0]===c)||["",c])[1]; const i=t.indexOf(" "); return [t.slice(0,i),t.slice(i+1)]; };
+const fmtW=x=>String(x).replace(".",",");
+function voteBoxes(mine){ return `<div class="vgrid" id="vg">${S.vote.map((c,i)=>{ const [e,n]=catLbl(c); return `<button class="vbox ${mine===i?"mine":""}" data-v="${i}"><i class="vf"></i><span class="ve">${e}</span><b>${esc(n)}</b><small class="vp"></small></button>`; }).join("")}</div>`; }
+function drawVote(){
+  const mine=L.vote&&L.vote.gid===S.gid&&L.vote.q===S.qn?L.vote.c:null, last=S.vlast&&S.vlast.includes(myPeer);
+  app.innerHTML=`<div class="enter">
+  <div class="hud">${quitBtn()}<div class="pill2">${S.qn+1}<small> / ${S.total}</small></div><div class="tag">🥊 Oylama</div><div class="pill2 gold">⭐ ${myScore().s}</div></div>
+  <h2 class="vt">Sıradaki konuyu seç!</h2>
+  <p class="sub" style="text-align:center;margin-bottom:4px">${last?"💪 Sonuncusun: senin oyun <b>1,5</b> sayılır!":"En çok oyu alan konu gelir. Beraberlikte kura çekilir."}</p>
+  ${voteBoxes(mine)}
+  <div class="nxbar"><i id="vb"></i></div><div class="wait" id="vac">${S.vac||0}/${S.pc||1} kişi oy verdi</div></div>`;
+  app.querySelectorAll(".vbox").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();castVote(+b.dataset.v)}));
+  bindQuit();
+  const vb=$("vb"); let lastS=null;
+  const tick=()=>{ if(!S||S.phase!=="vote") return; const left=Math.max(0,S.vend-Date.now()), sec=Math.ceil(left/1000);
+    vb.style.transform=`scaleX(${left/VOTE_MS})`; if(sec!==lastS){ lastS=sec; if(sec<=3&&sec>0) sfx.tick(); } raf=requestAnimationFrame(tick); };
+  tick();
+}
+function drawVPick(){
+  const {w,tie,win}=S.vres, tot=w.reduce((a,b)=>a+b,0), mine=L.vote&&L.vote.gid===S.gid&&L.vote.q===S.qn?L.vote.c:null;
+  app.innerHTML=`<div class="enter">
+  <div class="hud">${quitBtn()}<div class="pill2">${S.qn+1}<small> / ${S.total}</small></div><div class="tag">🥊 Oylama</div><div class="pill2 gold">⭐ ${myScore().s}</div></div>
+  <h2 class="vt" id="vtt">Oylar sayılıyor…</h2>${voteBoxes(mine)}</div>`;
+  bindQuit();
+  const bx=[...app.querySelectorAll(".vbox")], T=(f,ms)=>L.vt.push(setTimeout(f,ms)), title=t=>{const h=$("vtt"); if(h) h.textContent=t;};
+  bx.forEach((b,i)=>b.querySelector(".vp").textContent=w[i]?fmtW(w[i])+" oy":"");
+  // 1) yazılar soluklaşır, kutular oy oranında alttan dolar
+  T(()=>bx.forEach((b,i)=>{ b.classList.add("rev"); b.querySelector(".vf").style.height=(tot?w[i]/tot*100:0)+"%"; }),150);
+  // 2) seçilmeyenler küçülüp kaybolur
+  T(()=>bx.forEach((b,i)=>{ if(!tie.includes(i)) b.classList.add("out"); }),1500);
+  T(()=>{ bx.forEach((b,i)=>{ if(!tie.includes(i)) b.classList.add("gone"); });
+    if(tie.length===1){ $("vg").classList.add("ringon"); bx[win].classList.add("win"); title(`${catLbl(S.vote[win]).join(" ")} geliyor!`); sfx.ok(); return; }
+    // 3) beraberlik: ringe çıkarlar, sırayla yanıp söner (yavaştan hızlıya), birinde durur
+    $("vg").classList.add("ringon"); tie.forEach(i=>bx[i].classList.add("ring")); title(tot?"🥊 Berabere! Kura çekiliyor…":"Oy yok! Kura çekiliyor…");
+    const N=14, wp=tie.indexOf(win), st=((wp-(N-1))%tie.length+tie.length)%tie.length; let t=300, d=430;
+    for(let k=0;k<N;k++){ const i=tie[(st+k)%tie.length]; T(()=>{ bx.forEach(b=>b.classList.remove("lit")); bx[i].classList.add("lit"); tone(900+k*25,.06,"square",.05); },t); t+=d; d=Math.max(80,d*.84); }
+    T(()=>{ bx.forEach((b,i)=>{ b.classList.remove("lit"); if(i!==win) b.classList.add("out"); }); bx[win].classList.add("win"); title(`${catLbl(S.vote[win]).join(" ")} geliyor!`); sfx.ok(); buzz(40); },t+250);
+  },2000);
+}
 const isFinalQ=()=>S&&S.total>=5&&S.qn===S.total-1;
-function advance(){ clearTimeout(H.timer); if(S.qn+1<S.total) nextQuestion(S.qn+1); else { S.phase="final"; delete S.nextAt; broadcast(); render(); } }
-function backToLobby(){ clearTimeout(H.timer); S.phase="lobby"; S.gid=rid(); delete S.openAt; delete S.deadline; delete S.nextAt; for(const id in S.sc) Object.assign(S.sc[id],{s:0,st:0,r:null,prev:0,ok:0,fast:0,h:"",mx:0,wr:0}); broadcast(); render(); }
+function advance(){ clearTimeout(H.timer); if(S.qn+1<S.total) (rkOn()?startVote:nextQuestion)(S.qn+1); else { S.phase="final"; delete S.nextAt; broadcast(); render(); } }
+function backToLobby(){ clearTimeout(H.timer); S.phase="lobby"; S.vote=null; S.vres=null; delete S.vend; S.gid=rid(); delete S.openAt; delete S.deadline; delete S.nextAt; for(const id in S.sc) Object.assign(S.sc[id],{s:0,st:0,r:null,prev:0,ok:0,fast:0,h:"",mx:0,wr:0}); broadcast(); render(); }
 
 // ================= OYUNCU =================
 async function joinRoom(c){
@@ -575,13 +672,14 @@ function applyState(d){
   if(d.openAtS) d.openAt=d.openAtS-offset;
   if(d.deadlineS) d.deadline=d.deadlineS-offset;
   if(d.nextAtS) d.nextAt=d.nextAtS-offset;
+  if(d.vendS) d.vend=d.vendS-offset;
   d.sc=d.sc||{}; d.perm=d.perm||[0,1,2,3]; d.set=d.set||{n:10,t:20,cat:"ALL",g:9};
   for(const id in d.sc){ const v=d.sc[id]; v.r=v.r||null; }
   if(!S||S.gid!==d.gid){ L.used5050=false; L.usedX2=false; L.usedBet=false; }
   S=d; render();
 }
 function leaveRoom(){
-  clearTimeout(H.timer); banner("");
+  clearTimeout(H.timer); banner(""); (L.vt||[]).forEach(clearTimeout); L.vt=[];
   try{
     if(roomRef){ roomRef.child("state").off(); roomRef.child("players").off(); roomRef.child("host/on").off(); }
     if(isHost&&roomRef){ roomRef.child("host").onDisconnect().cancel(); roomRef.remove().catch(()=>{}); }
@@ -652,14 +750,16 @@ function render(){
   if(!S) return; view="game";
   const key=[S.phase,S.gid,S.qn,Object.keys(S.sc).length,JSON.stringify(S.set),S.phase==="lobby"?JSON.stringify(S.tmA||{}):""].join("|");
   if(key!==renderKey){ renderKey=key; phaseFx(); draw(); }
-  else { const ac=$("ac"); if(ac&&!S.solo) ac.textContent=`${S.ac||0}/${S.pc||1} kişi cevapladı`; }
+  else { const ac=$("ac"); if(ac&&!S.solo) ac.textContent=`${S.ac||0}/${S.pc||1} kişi cevapladı`; const va=$("vac"); if(va) va.textContent=`${S.vac||0}/${S.pc||1} kişi oy verdi`; }
 }
 function phaseFx(){
   const k=S.phase+S.gid+S.qn; if(k===lastPhase) return; lastPhase=k;
   if(S.phase==="reveal"){ const r=myScore().r; if(r&&r.ok){ sfx.ok(); flash("ok"); buzz(40);} else { sfx.bad(); flash("bad"); buzz([60,40,60]); } }
 }
 function draw(){
-  cancelAnimationFrame(raf);
+  cancelAnimationFrame(raf); (L.vt||[]).forEach(clearTimeout); L.vt=[];
+  if(S.phase==="vote") return drawVote();
+  if(S.phase==="vpick") return drawVPick();
   if(S.phase==="lobby") return drawLobby();
   if(S.phase==="question") return drawQuestion();
   if(S.phase==="reveal") return drawReveal();
@@ -677,7 +777,7 @@ function drawLobby(){
   ${S.solo?"":`<div class="card codebox"><label>Oda kodu</label><div class="code">${esc(S.code)}</div><button class="copy" id="cp">📋 Kodu kopyala</button><div class="sub" style="margin:8px 0 0">Arkadaşların bu sayfayı açıp kodu girsin.</div></div>
   <div class="card"><label>Oyuncular • ${players.length}</label>${teamOn()?lobbyTeams():`<div class="plist">${players.map(p=>`<div class="pl"><span class="e">${esc(p.a)}</span>${esc(p.n)}</div>`).join("")}</div>`}${reactHTML()}</div>`}
   ${isHost?`<div class="card">${settingsHTML(set)}<button class="btn" id="bs">▶ ${S.solo?"Başla":"Oyunu Başlat"}</button></div>`
-  :`<div class="card waitcard"><div style="font-size:34px">⏳</div><span class="dots">${esc(S.hn||"Oda sahibi")} oyunu başlatınca sorular gelecek</span><div class="sub" style="margin:8px 0 0">${(CATS.find(c=>c[0]===set.cat)||["",""])[1]} • ${set.n} soru • ${set.t} sn${set.g?` • geçiş ${set.g} sn`:""}${set.tm?" • 🤝 Takım":""}</div></div>`}
+  :`<div class="card waitcard"><div style="font-size:34px">⏳</div><span class="dots">${esc(S.hn||"Oda sahibi")} oyunu başlatınca sorular gelecek</span><div class="sub" style="margin:8px 0 0">${(CATS.find(c=>c[0]===set.cat)||["",""])[1]} • ${set.n} soru • ${set.t} sn${set.g?` • geçiş ${set.g} sn`:""}${set.tm?" • 🤝 Takım":""}${set.rk?" • 🥊 Rekabet":""}</div></div>`}
   </div>`;
   $("bx").onclick=()=>{leaveRoom();renderHome()};
   $("snd").onclick=()=>{SND.on=!SND.on;store("by_snd",SND.on?"1":"0");$("snd").textContent=SND.on?"🔊":"🔇"};
@@ -839,7 +939,7 @@ function duelSetup(){
   if(DP[1].a===DP[0].a) DP[1].a=AV.find(a=>a!==DP[0].a);
   const avRow=pi=>`<div class="avs">${AV.map(a=>`<div class="av ${a===DP[pi].a?"on":""}" data-p="${pi}" data-a="${a}">${a}</div>`).join("")}</div>`;
   app.innerHTML=`<div class="enter">
-  <div class="topbar"><button class="icon" id="bx">←</button><b>⚔️ Eşli Mod</b><span style="width:40px"></span></div>
+  <div class="topbar"><button class="icon" id="bx">←</button><b>⚔️ Karşı Karşıya</b><span style="width:40px"></span></div>
   <p class="sub">Telefonu masaya koyun, karşılıklı oturun. Ekranın üst yarısı karşıdaki oyuncuya döner. İkiniz aynı soruyu aynı anda cevaplarsınız; doğru ve hızlı olan daha çok puan alır.</p>
   <div class="card" style="border-color:rgba(90,149,255,.5)"><label>🔵 1. oyuncu (alt taraf)</label><input id="n1" maxlength="14" value="${esc(DP[0].n)}"><div style="height:10px"></div>${avRow(0)}</div>
   <div class="card" style="border-color:rgba(255,106,125,.5)"><label>🔴 2. oyuncu (üst taraf)</label><input id="n2" maxlength="14" value="${esc(DP[1].n)}"><div style="height:10px"></div>${avRow(1)}</div>

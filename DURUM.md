@@ -33,7 +33,7 @@ _Son güncelleme: 29 Kasım 2026 (gece)_
 ## Oyun modları
 
 - **Tekli:** kişisel rekor tutulur.
-- **Eşli:** tek telefonda iki kişilik düello (üst yarı ters döner).
+- **⚔️ Karşı Karşıya** (eski adı Eşli): tek telefonda iki kişilik düello (üst yarı ters döner).
 - **Çok oyunculu oda:** 4 haneli oda kodu, herkes kendi telefonundan oynar. Rahat oynanan sayı yaklaşık 20-30 kişi (en fazla 3 kişiyle test edildi).
 - **📅 Günün Yarışması:** o gün herkese aynı 10 soru; sonuç 🟩🟥 karelerle paylaşılır.
 
@@ -47,6 +47,7 @@ _Son güncelleme: 29 Kasım 2026 (gece)_
 - Oyun sırasında ✕ ile ayrılma (tekli, oda, eşli). Oda sahibi ayrılırsa oda kapanır (onayda uyarılır).
 - Odaya en fazla 30 kişi (`MAXP`).
 - 🤝 Takım modu (oda ayarı "Oyun türü", `set.tm`): takımlar `S.tmA` (id→"r"/"b"), oyuncu isteği `players/{id}/tm` (ilk harf takım + rastgele ek). Yeni gelen küçük takıma girer; oda sahibinde "🎲 Takımları karıştır". Takım puanı = üyelerin ortalaması. Takımdaki herkes (en az 2 kişi) doğru bilirse herkese +200 (`TEAMB`).
+- 🥊 Rekabet modu (oda ayarı "Konu seçimi", `set.rk`): her sorudan önce `startVote` 5 rastgele konu sunar (8 sn, `VOTE_MS`); oy `players/{id}/vote`. Sonuncu(lar)ın oyu 1,5 (`S.vlast`). `endVote` kazananı seçer (beraberlik/oy yoksa rastgele), soruyu o konudan çeker; `vpick` aşamasında dolma + kaybolma + beraberlikte "ring" animasyonu (`drawVPick`), sonra soru.
 - Açılış: Firebase bağlanınca ana ekran yeniden çizilmez (`homeConn`); logo 540 px / 117 KB, boyutu tanımlı.
 - 🏆 Haftalık lig: Günün Yarışması'nın ilk sonucu `rooms/_lig_{2026W49}/{cihazId}/d/{tarih}` yoluna yazılır (cihaz kimliği localStorage `by_id`). Ana ekranda ve günlük bitiş ekranında "🏆 Haftalık lig": bu haftanın ilk 30'u ve geçen haftanın şampiyonu 👑. Hafta ISO (Pazartesi başlar).
   - **Güvenlik:** kurallar gereği herkes bu yola yazıp silebilir (sahte puan, tabloyu silme). Arkadaş grubu için sorun değil; büyürse Firebase'de `_lig_` için ayrı kural yazılmalı.
@@ -146,7 +147,7 @@ python soru_araci.py index.html
 
 ## 29 Kasım gecesi yapılanlar (kod)
 
-- 🏆 Haftalık lig, 🤝 Takım modu, açılıştaki titreme düzeltmesi.
+- 🏆 Haftalık lig, 🤝 Takım modu, 🥊 Rekabet modu, Eşli → Karşı Karşıya, açılıştaki titreme düzeltmesi.
 - 🚪 Ayrılma düğmesi, ⚡ Hızlı tur, 🧒 Çocuk modu, 🎯 Bahis jokeri, 💎 Az bilinen bonusu, odaya 30 kişi sınırı (ayrıntılar "Özellikler"de).
 - Jokerler artık oda sahibinde/tekli modda da her yeni oyunda sıfırlanıyor (önceden "Tekrar oyna" sonrası kullanılmış kalıyordu).
 
@@ -158,14 +159,7 @@ python soru_araci.py index.html
 
 ## PLAN (öneri sırası)
 
-Önce: oturuma `isik64/bilgi-yarismasi` için GitHub gönderme izni ver. Kod işleri Claude Code / plan limitinden yapılır.
-
-1. **🥊 Rekabet modu** (oda):
-   - Her sorudan sonra tüm kategoriler arasından eşit olasılıkla rastgele 5 kategori sunulur (Karışık yok).
-   - Herkes 8 sn içinde birine oy verir; kimse vermezse rastgele.
-   - Sonuncu sıradaki oyuncunun oyu 1,5 sayılır.
-   - Animasyon: kutularda yazı soluklaşır, her kutu oy yüzdesi kadar alttan su gibi dolar → seçilmeyenler küçülüp kaybolur.
-   - Beraberlik: berabere kalanlar ortaya "ringe" çıkar, sırayla yanıp söner (önce yavaş sonra hızlanarak), birinde durur.
+Plandaki işlerin hepsi yapıldı. Sırada: tasarım yenilemesi (daha şık/premium görünüm), sonra "Diğer olası adımlar".
 
 ## Diğer olası adımlar
 
