@@ -187,6 +187,8 @@ Durum: 7.934 sorunun 3.590'ı (%45) "kolay"; İngilizce %98, Anagram %85, Meslek
 
 ## Diğer olası adımlar
 
+- (Ertelendi) Az sorulu illere yeni Memleket soruları: her ile en az 30 için ~513 soru (~7-10 $, `kalite_araci.py` uyarlanır). En az kalanlar: Hakkari 11, Amasya 13, Kilis 13, Çankırı 14.
+
 - Soru bankası (API aracıyla, ~birkaç $ her biri): Emoji bulmacayı ve İlginç bilgileri tamamlamak; az sorulu illeri en az 34'e çıkarmak (~360 soru); K silinince yerine kısa sözel mantık soruları; 💡 ipucu jokeri için her soruya ipucu.
 - Firebase'de `rooms/_rapor` altındaki hatalı soru bildirimlerini düzeltmek.
 - Gündem kategorisini düzenli güncellemek (web araması gerekir).
