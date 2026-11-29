@@ -169,7 +169,7 @@ python soru_araci.py index.html
 
 ### ✅ Yapıldı (29 Kasım akşam)
 - 🧒 **Çocuk Modu** ana ekranda ayrı kart → Tek başına / Karşı Karşıya / Oda kur (`renderKids`, `KIDM`). Konu `KID`; ayarlar sade (soru 10/15/20, süre 20/30); bahis jokeri ve az bilinen bonusu yok. Konu listesinden "Çocuk" ve "Meslek bulma" kalktı (meslek yalnızca çocukta).
-- Havuzlar: `kidOk` = c=1 ve (k=1 ya da z=1) ve `KIDW` konuları; `adultOk` = k≠1 ve meslek değil. Yetişkin modlarında `pickMix` kolay (z=1) soruları ~%20 ile sınırlar (ölçüldü: %20,7). Günün Yarışması yalnızca orta/zor.
+- Havuzlar: `kidOk` = c=1 ve (k=1 [konu fark etmez] ya da meslek ya da z=1 ve `KIDW` konusu) — 3.106 soru; `KIDW` dışı konular soru sayısıyla orantılı ağırlık alır; `adultOk` = k≠1 ve meslek değil. Yetişkin modlarında `pickMix` kolay (z=1) soruları ~%20 ile sınırlar (ölçüldü: %20,7). Günün Yarışması yalnızca orta/zor.
 - ⚙️ **Ayar ekranı:** konu tek kart ("Değiştir ›" → gruplu konu seçme ekranı `openCatPicker`), soru/süre bölmeli düğmeler, "Daha fazla ayar" (geçiş, takım, oylama) kapalı başlar, altta sabit özet + Başla (`.startdock`).
 
 ### 3. 📚 Soru kalitesi (API aracı + kod)

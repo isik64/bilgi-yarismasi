@@ -492,7 +492,7 @@ const KIDW={J:3,a:3,X:3,A:3,G:1,B:1,F:1,C:1,M:1,P:1,S:1,R:1,Q:1,N:1,H:1,b:1,T:1,
 // yetişkin modları: "çocuk düzeyi" (k=1) ve meslek bulma soruları gelmez
 const adultOk=q=>q.k!==1&&q.p!=="X";
 // çocuk modu: çocuğa uygun (c=1) ve kolay ya da çocuk düzeyi
-const kidOk=q=>q.c===1&&(q.k===1||q.z===1)&&!!KIDW[q.p];
+const kidOk=q=>q.c===1&&(q.k===1||q.p==="X"||(q.z===1&&!!KIDW[q.p])); // çocuk düzeyi işaretliyse konu fark etmez
 const EASY=.2; // yetişkin modlarında kolay (z=1) soru oranı
 // kolay soruları ~%20 ile sınırlayarak seç
 function pickMix(ids,n,used){
@@ -514,8 +514,9 @@ function buildOrder(cat,n,t){
   if(cat==="KID"){
     // çocuk modu: kolay (z=1) ve çocuğa uygun (c=1); emoji, ilginç bilgiler, meslek, bayrak 3 kat ağırlıklı
     const byc={}; Q.forEach((q,i)=>{ if(kidOk(q)&&okQ(q)&&okT(q,t)) (byc[q.p]=byc[q.p]||[]).push(i); });
-    const cats=Object.keys(byc), tot=cats.reduce((a,c)=>a+KIDW[c],0), order=[]; let guard=0;
-    while(order.length<n&&guard++<n*6){ let r=Math.random()*tot, c=cats[0]; for(const k of cats){ r-=KIDW[k]; if(r<0){c=k;break} } order.push(...pickQ(byc[c],1,used)); }
+    const kw=c=>KIDW[c]||Math.min(1,byc[c].length/60), // ek konular soru sayısıyla orantılı (az sorulu konu sık tekrar etmesin)
+       cats=Object.keys(byc), tot=cats.reduce((a,c)=>a+kw(c),0), order=[]; let guard=0;
+    while(order.length<n&&guard++<n*6){ let r=Math.random()*tot, c=cats[0]; for(const k of cats){ r-=kw(k); if(r<0){c=k;break} } order.push(...pickQ(byc[c],1,used)); }
     return order;
   }
   let ids=Q.map((q,i)=>i).filter(i=>cat==="YORE"?(Q[i].p==="L"&&YORE.includes(Q[i].t)):Q[i].p===cat);
