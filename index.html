@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#5b3dff">
+<meta name="theme-color" content="#060817">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,8 @@
 <title>Bilgi Yarışması</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0d26;--mut:#aeb3e8;--gold:#ffc83d;--ok:#22d47b;--bad:#ff4d67;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.13);
 --o0:linear-gradient(140deg,#ff6a7d,#e5304c);--o1:linear-gradient(140deg,#5a95ff,#2a5ce0);--o2:linear-gradient(140deg,#ffbf3f,#f08800);--o3:linear-gradient(140deg,#35d896,#0f9a5c)}
@@ -278,6 +279,67 @@ details.how summary{cursor:pointer;font-weight:800;color:#fff}
 .newrec{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:12px;background:var(--gold);color:#2b1a00;font-weight:900}
 .logo{text-align:center;margin:-34px 0 6px}.logo img{width:min(68vw,270px);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));animation:logoIn .7s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes logoIn{from{transform:scale(.7) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+
+/* ================= PREMIUM TEMA (29 Kasım) — eski görünüme dönmek için bu bloğu silmek yeterli ================= */
+:root{--bg:#060817;--bg2:#0b1030;--mut:#9aa3c9;--gold:#f2cf73;--gold2:#c9962b;--ok:#2fd98a;--bad:#ff5a70;--glass:rgba(255,255,255,.045);--line:rgba(255,255,255,.09);--hl:rgba(255,255,255,.07);
+--o0:linear-gradient(135deg,#ff6b81,#d6344f);--o1:linear-gradient(135deg,#6aa2ff,#3460d6);--o2:linear-gradient(135deg,#ffc95c,#e08a12);--o3:linear-gradient(135deg,#45dfa0,#139a62)}
+html,body{font-family:"Plus Jakarta Sans",Nunito,system-ui,sans-serif;background:radial-gradient(120% 70% at 50% -10%,#16205a 0%,var(--bg) 55%) fixed,var(--bg);letter-spacing:-.1px}
+.blob{filter:blur(90px);opacity:.28}
+.b1{background:#3b33c9}.b2{background:#7a2a6e;opacity:.22}.b3{background:#0c6d8f;opacity:.16}
+.bgfx::after{content:"";position:absolute;inset:0;background:radial-gradient(130% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.55));}
+.card,.mode{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.022));border:1px solid var(--line);border-radius:20px;box-shadow:inset 0 1px 0 var(--hl),0 18px 40px -22px rgba(0,0,0,.75)}
+label{font-size:11.5px;font-weight:800;letter-spacing:1.4px;color:#8f98c2}
+.sub{color:var(--mut);font-weight:500}
+input{border:1px solid rgba(255,255,255,.12);background:rgba(3,5,18,.55);font-weight:700;border-radius:14px}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,207,115,.15)}
+.btn{font-weight:800;letter-spacing:.2px;border-radius:15px;color:#241904;background:linear-gradient(180deg,#f9e19b 0%,#e7b950 48%,#c48f2a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(120,80,10,.35),0 12px 28px -12px rgba(231,185,80,.65)}
+.btn::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);animation-duration:5s}
+.btn:active{transform:scale(.98);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px -10px rgba(231,185,80,.6)}
+.btn.sec{color:#eef0ff;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 var(--hl),0 10px 24px -16px rgba(0,0,0,.8)}
+.icon{background:rgba(255,255,255,.05);border-color:var(--line);box-shadow:inset 0 1px 0 var(--hl)}
+.chip{font-weight:700;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);color:#dfe3ff}
+.chip.on{background:linear-gradient(180deg,rgba(249,225,155,.2),rgba(196,143,42,.14));border-color:rgba(242,207,115,.75);color:var(--gold);transform:none;box-shadow:0 0 18px -6px rgba(242,207,115,.55)}
+.av{background:rgba(255,255,255,.04);border:1px solid transparent}
+.av.on{border-color:var(--gold);background:rgba(242,207,115,.12);box-shadow:0 0 16px -6px rgba(242,207,115,.6)}
+.mt b,.tile b{font-weight:800;letter-spacing:-.2px}
+.daily{background:linear-gradient(120deg,rgba(242,207,115,.16),rgba(122,42,110,.14));border-color:rgba(242,207,115,.4)}
+.code{background:linear-gradient(180deg,#fbe7a8,#d9a43c);-webkit-background-clip:text;background-clip:text}
+.hero{font-weight:800;letter-spacing:-.8px}
+/* soru */
+.pill2{background:rgba(255,255,255,.05);border-color:var(--line);font-weight:800}
+.tag{font-weight:800;letter-spacing:.3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.qcard{background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 24px 50px -28px rgba(0,0,0,.9)}
+.qcard::before{content:"";position:absolute;left:22px;right:22px;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(242,207,115,.7),transparent)}
+.qtext{font-weight:800;letter-spacing:-.3px}
+.ring .prog{stroke:var(--gold)}
+.opt{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1);font-weight:700;border-radius:16px;box-shadow:inset 0 1px 0 var(--hl),0 10px 24px -18px rgba(0,0,0,.9)}
+.opt .lt{color:#fff;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px -4px rgba(0,0,0,.6)}
+.o0,.o1,.o2,.o3{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03))}
+.o0 .lt{background:var(--o0)}.o1 .lt{background:var(--o1)}.o2 .lt{background:var(--o2)}.o3 .lt{background:var(--o3)}
+.opt:active{transform:scale(.985)}
+.opts.live .opt.pick{outline:none;border-color:var(--gold);background:linear-gradient(180deg,rgba(242,207,115,.2),rgba(242,207,115,.07));box-shadow:0 0 0 1px var(--gold),0 0 26px -8px rgba(242,207,115,.7);transform:scale(1.015)}
+.opts.live .opt.dim{opacity:.38;filter:none}
+.pn{background:linear-gradient(180deg,#fff,#f2cf73);-webkit-background-clip:text;background-clip:text}
+.jk{border:1px dashed rgba(242,207,115,.35);background:rgba(255,255,255,.03);font-weight:800}
+.jk.armed{border-color:var(--gold);background:rgba(242,207,115,.14)}
+.finbadge{background:linear-gradient(90deg,#f9e19b,#c48f2a);color:#241904}
+/* cevap */
+.res{font-weight:800;border-radius:20px;box-shadow:inset 0 1px 0 var(--hl)}
+.res.ok{background:linear-gradient(180deg,rgba(47,217,138,.2),rgba(47,217,138,.05));border-color:rgba(47,217,138,.45);color:#8ff5c4}
+.res.bad{background:linear-gradient(180deg,rgba(255,90,112,.18),rgba(255,90,112,.04));border-color:rgba(255,90,112,.4);color:#ffb8c3}
+.ropt{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-weight:700}
+.exp{color:#d9dcf5;font-weight:500}
+.lb li{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);font-weight:700}
+.lb li.me{background:linear-gradient(90deg,rgba(242,207,115,.18),rgba(242,207,115,.04));box-shadow:inset 0 0 0 1px rgba(242,207,115,.55)}
+.nxdock{background:rgba(6,8,23,.88);border-top-color:rgba(242,207,115,.18)}
+.nxbar i{background:linear-gradient(90deg,#c48f2a,#f9e19b)}
+.pd.p1 .b{background:linear-gradient(180deg,#fbe7a8,#c9962b)}
+/* karşı karşıya */
+.dopts .opt.pick{outline:none;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.dopts .opt.right{outline:none;border-color:var(--ok);box-shadow:0 0 0 2px var(--ok);background:rgba(47,217,138,.16)}
+.dbtn{background:linear-gradient(180deg,#f9e19b,#c48f2a);color:#241904}
+.vbox{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border-color:rgba(255,255,255,.1)}
+.vf{background:linear-gradient(0deg,rgba(196,143,42,.85),rgba(242,207,115,.4))}.vf::before{background:rgba(249,225,155,.65)}
 </style>
 </head>
 <body>
