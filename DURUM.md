@@ -46,6 +46,8 @@ _Son güncelleme: 29 Kasım 2026 (gece)_
 - 🧒 Çocuk (`KID`): `z===1&&c===1` sorular; Emoji, İlginç bilgiler, Meslek, Bayraklar 3 kat ağırlıklı (`KIDW`). Memleket, Tarih, Osmanlı, Din, Edebiyat, Sözel mantık, Mantık, İlkler, Gündem, Yeşilçam yok.
 - Oyun sırasında ✕ ile ayrılma (tekli, oda, eşli). Oda sahibi ayrılırsa oda kapanır (onayda uyarılır).
 - Odaya en fazla 30 kişi (`MAXP`).
+- 🏆 Haftalık lig: Günün Yarışması'nın ilk sonucu `rooms/_lig_{2026W49}/{cihazId}/d/{tarih}` yoluna yazılır (cihaz kimliği localStorage `by_id`). Ana ekranda ve günlük bitiş ekranında "🏆 Haftalık lig": bu haftanın ilk 30'u ve geçen haftanın şampiyonu 👑. Hafta ISO (Pazartesi başlar).
+  - **Güvenlik:** kurallar gereği herkes bu yola yazıp silebilir (sahte puan, tabloyu silme). Arkadaş grubu için sorun değil; büyürse Firebase'de `_lig_` için ayrı kural yazılmalı.
 - Seri bonusu (üst üste doğrular).
 - Odada emoji tepkileri.
 - Oyun sonu ödülleri: 👑 Şampiyon, ⚡ Şimşek, 🎯 Keskin nişancı, 🔥 Alev alev, 🍀 Şans bir dahakine, 🥄 Tahta kaşık, 🌟 Takım oyuncusu.
@@ -142,6 +144,7 @@ python soru_araci.py index.html
 
 ## 29 Kasım gecesi yapılanlar (kod)
 
+- 🏆 Haftalık lig.
 - 🚪 Ayrılma düğmesi, ⚡ Hızlı tur, 🧒 Çocuk modu, 🎯 Bahis jokeri, 💎 Az bilinen bonusu, odaya 30 kişi sınırı (ayrıntılar "Özellikler"de).
 - Jokerler artık oda sahibinde/tekli modda da her yeni oyunda sıfırlanıyor (önceden "Tekrar oyna" sonrası kullanılmış kalıyordu).
 
@@ -155,12 +158,9 @@ python soru_araci.py index.html
 
 Önce: oturuma `isik64/bilgi-yarismasi` için GitHub gönderme izni ver. Kod işleri Claude Code / plan limitinden yapılır.
 
-1. **🏆 Haftalık lider tablosu:** Günün Yarışması puanları `rooms/_lig_2026W49` gibi bir yolda; Pazartesi sıfırlanır.
-   - **Güvenlik:** mevcut kurallarla herkes bu yola yazıp silebilir (sahte puan, tabloyu silme). Yayına açılacaksa Firebase'de ayrı, sıkı bir kural yazılmalı.
+1. **🤝 Takım modu** (oda): lobide 🔴/🔵 takım seçimi; oda sahibinde "🎲 Karıştır". Eşit olmayan takımlarda ortalama puan. Takımın hepsi doğruysa "🤝 Tam takım" bonusu.
 
-2. **🤝 Takım modu** (oda): lobide 🔴/🔵 takım seçimi; oda sahibinde "🎲 Karıştır". Eşit olmayan takımlarda ortalama puan. Takımın hepsi doğruysa "🤝 Tam takım" bonusu.
-
-3. **🥊 Rekabet modu** (oda):
+2. **🥊 Rekabet modu** (oda):
    - Her sorudan sonra tüm kategoriler arasından eşit olasılıkla rastgele 5 kategori sunulur (Karışık yok).
    - Herkes 8 sn içinde birine oy verir; kimse vermezse rastgele.
    - Sonuncu sıradaki oyuncunun oyu 1,5 sayılır.

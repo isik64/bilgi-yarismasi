@@ -241,6 +241,10 @@ details.how summary{cursor:pointer;font-weight:800;color:#fff}
 .aw .ic{font-size:26px}.aw b{display:block;font-size:15px}.aw small{color:var(--mut);font-size:12.5px;font-weight:700}
 .grid{font-size:20px;letter-spacing:2px;text-align:center;margin:4px 0 10px}
 .rep{display:block;margin:10px auto 0;background:none;border:0;color:var(--mut);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
+.lgk{color:var(--mut);font-size:12px;font-weight:800}
+.lgchamp{display:flex;align-items:center;gap:12px;border-color:rgba(255,200,61,.5);background:linear-gradient(120deg,rgba(255,200,61,.18),rgba(255,200,61,.04))}
+.lgchamp small{display:block;color:var(--mut);font-size:12px;font-weight:800}
+.lgchamp b{color:var(--gold)}
 .daily{width:100%;margin:12px 0 0;background:linear-gradient(120deg,rgba(255,191,63,.22),rgba(255,106,125,.18));border-color:rgba(255,191,63,.5)}
 .newrec{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:12px;background:var(--gold);color:#2b1a00;font-weight:900}
 .logo{text-align:center;margin:-34px 0 6px}.logo img{width:min(68vw,270px);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));animation:logoIn .7s cubic-bezier(.2,1.4,.4,1) both}
@@ -398,6 +402,7 @@ function renderHome(){
     <button class="mode tile" id="bSolo"><span>🙋</span><b>Tekli Mod</b><small>Kendini dene, rekorunu kır</small></button>
     <button class="mode tile" id="bDuel"><span>⚔️</span><b>Eşli Mod</b><small>Tek telefonda karşılıklı düello</small></button></div>
   ${(()=>{ let d=null; try{d=JSON.parse(store("by_daily_"+todayKey())||"null")}catch(e){} return `<button class="mode tile daily" id="bDaily"><span>📅</span><b>Günün Yarışması</b><small>${d?`Bugünkü sonucun: ${d.ok}/10 • ${d.s} puan. Tekrar oynayabilirsin (ilk sonuç sayılır).`:"Herkese bugün aynı 10 soru. Skorunu paylaş, kim daha iyi?"}</small></button>`; })()}
+  <button class="btn sec" id="bLig" ${mp?"":"disabled"}>🏆 Haftalık lig</button>
   ${joinErr?`<div class="err">${esc(joinErr)}</div>`:""}
   <details class="how"><summary>Puanlama nasıl?</summary>Doğru cevap 500 puan, hızına göre +500'e kadar bonus. Üst üste doğrularda 🔥 seri bonusu (+100, +200, +300). Her oyunda bir kez <b>✂️ 50:50</b>, bir kez <b>⚡ 2x puan</b> ve bir kez <b>🎯 Bahis</b> jokeri (puanının dörtte birini ortaya koyarsın: bilirsen o kadar kazanırsın, bilemezsen kaybedersin). Odada 3+ kişiyle, az kişinin bildiği soruda <b>💎 Az bilinen</b> bonusu (+300'e kadar). <b>⚡ 10 sn</b> seçilirse hızlı tur: yalnızca kısa sorular. <b>Son soru çift puanlı</b>, sona kadar her şey değişebilir! Odada emoji ile tepki verebilirsiniz. Daha önce çıkan sorular bu telefonda tekrar gelmez. Odayı kuran ayarları seçer; diğerleri 4 haneli kodla katılır. Odayı kuran telefonun ekranı oyun boyunca açık kalmalı.</details>
   </div>`;
@@ -407,6 +412,7 @@ function renderHome(){
   $("bSolo").onclick=()=>{if(saveMe()){sfx.tap();createRoom(true)}};
   $("bJoin").onclick=()=>{if(saveMe()){sfx.tap();joinRoom($("cd").value)}};
   $("bDaily").onclick=()=>{if(saveMe()){sfx.tap();createRoom(true,true)}};
+  $("bLig").onclick=()=>{sfx.tap();renderLeague()};
   $("bDuel").onclick=()=>{ const n=clean($("nm").value); if(n){me.n=n;store("by_n",n)} store("by_a",me.a); sfx.tap(); duelSetup(); };
 }
 function saveMe(){
@@ -712,7 +718,7 @@ function drawFinal(){
   const pd=(p,cls,num)=>p?`<div class="pd ${cls}"><div class="e">${esc(p.a)}</div><div class="n">${esc(p.n)}</div><div class="s">${p.s}</div><div class="b">${num}</div></div>`:`<div class="pd"></div>`;
   let rec=false, dailyPrev=null;
   if(S.solo&&!S.saved){ S.saved=true;
-    if(S.daily){ try{dailyPrev=JSON.parse(store("by_daily_"+S.daily)||"null")}catch(e){} if(!dailyPrev) store("by_daily_"+S.daily,JSON.stringify({s:mine.s,ok:mine.ok||0,h:mine.h||""})); }
+    if(S.daily){ try{dailyPrev=JSON.parse(store("by_daily_"+S.daily)||"null")}catch(e){} if(!dailyPrev){ store("by_daily_"+S.daily,JSON.stringify({s:mine.s,ok:mine.ok||0,h:mine.h||""})); submitLeague(mine.s,S.daily); } }
     else { const k="by_best_"+S.total, b=+(store(k)||0); if(mine.s>b&&mine.s>0){ store(k,String(mine.s)); rec=b>0||true; } S.best=Math.max(b,mine.s); }
     S.rec=rec; S.dailyPrev=dailyPrev; }
   rec=S.rec; dailyPrev=S.dailyPrev;
@@ -729,10 +735,12 @@ function drawFinal(){
   ${S.solo?`<div class="stats"><div class="stat"><b>${mine.ok||0}/${S.total}</b><small>Doğru cevabın</small></div><div class="stat"><b>${mine.fast?fmtS(mine.fast):"–"}</b><small>En hızlı doğrun</small></div></div>`:awardsHTML(r)}
   ${S.solo?"":`<div class="card">${lbHTML(false)}</div>${reactHTML()}`}
   <button class="btn sec" id="bsh">📤 Sonucu paylaş</button>
+  ${S.daily?`<button class="btn" id="blg">🏆 Haftalık lig</button>`:""}
   ${isHost&&!S.daily?`<button class="btn" id="ba">🔁 ${S.solo?"Tekrar oyna":"Aynı odayla yeni oyun"}</button>`:S.daily?"":`<div class="wait">Oda sahibi yeni oyun başlatabilir.</div>`}
   <button class="btn sec" id="bh">Ana menü</button></div>`;
   if(isHost&&!S.daily) $("ba").onclick=()=>{sfx.tap();backToLobby()};
   $("bsh").onclick=e=>shareText(shareT,e.currentTarget);
+  if(S.daily) $("blg").onclick=()=>{sfx.tap();leaveRoom();renderLeague()};
   $("bh").onclick=()=>{leaveRoom();renderHome()};
   bindReacts();
   if(S.solo||myRank===1){ sfx.win(); confetti(); } else sfx.lose();
@@ -742,6 +750,39 @@ function confetti(){
   const cols=["#ffd75e","#ff6a7d","#5a95ff","#35d896","#ffbf3f","#ff7aa8","#fff"];
   for(let i=0;i<110;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"vw";e.style.background=cols[i%cols.length];e.style.animationDuration=(2+Math.random()*2.8)+"s";e.style.animationDelay=Math.random()*1.4+"s";e.style.width=(6+Math.random()*6)+"px";c.appendChild(e)}
   setTimeout(()=>c.innerHTML="",6500);
+}
+
+// ================= HAFTALIK LİG =================
+// Günün Yarışması'nın ilk sonucu haftalık toplama eklenir: rooms/_lig_{yılWhafta}/{cihaz}/d/{tarih}=puan. Pazartesi yeni hafta.
+const weekKey=d=>{ const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())); const day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day); const y=t.getUTCFullYear(); const w=Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7); return y+"W"+String(w).padStart(2,"0"); };
+const devId=()=>{ let i=store("by_id"); if(!i){ i=rid()+rid(); store("by_id",i); } return i; };
+function submitLeague(s,day){
+  if(!db) return; const wk=weekKey(new Date(day+"T12:00:00"));
+  db.ref(`rooms/_lig_${wk}/${devId()}`).update({n:me.n,a:me.a,["d/"+day]:Math.max(0,Math.min(40000,s|0))}).catch(()=>{});
+}
+function leagueRows(v){
+  return Object.entries(v||{}).map(([id,p])=>{ const d=p&&p.d||{}; const days=Object.values(d).filter(x=>typeof x==="number");
+    return {id,n:clean(p&&p.n)||"?",a:clean(p&&p.a,8)||"🙂",s:days.reduce((a,b)=>a+Math.max(0,Math.min(40000,b)),0),k:days.length}; })
+    .filter(r=>r.k>0).sort((a,b)=>b.s-a.s);
+}
+async function renderLeague(){
+  view="league"; cancelAnimationFrame(raf); const cf=$("conf"); if(cf) cf.innerHTML="";
+  app.innerHTML=`<div class="card waitcard enter" style="margin-top:40px"><span class="dots">Lig yükleniyor</span></div>`;
+  const now=new Date(), wk=weekKey(now), pk=weekKey(new Date(now.getTime()-7*864e5)), me_=devId();
+  let cur=[], prev=[], err="";
+  try{ const [a,b]=await Promise.all([db.ref("rooms/_lig_"+wk).get(),db.ref("rooms/_lig_"+pk).get()]); cur=leagueRows(a.val()); prev=leagueRows(b.val()); }
+  catch(e){ err="Lig yüklenemedi. İnternet bağlantını kontrol et."; }
+  if(view!=="league") return;
+  const champ=prev[0], myI=cur.findIndex(r=>r.id===me_), show=cur.slice(0,30);
+  const row=(r,i)=>`<li class="${r.id===me_?"me":""}"><span class="rk">${i+1}</span><span class="e">${esc(r.a)}</span><span class="n">${champ&&r.id===champ.id?"👑 ":""}${esc(r.n)}${r.id===me_?" (sen)":""}</span><small class="lgk">📅${r.k}</small><span class="p">${r.s}</span></li>`;
+  app.innerHTML=`<div class="enter">
+  <div class="topbar"><button class="icon" id="bx">←</button><b>🏆 Haftalık lig</b><span style="width:40px"></span></div>
+  <p class="sub">Günün Yarışması'ndaki ilk sonuçların haftalık toplamı. Her gün oyna, puanını büyüt! Pazartesi yeni hafta başlar.</p>
+  ${champ?`<div class="card lgchamp"><span style="font-size:30px">👑</span><div><small>Geçen haftanın şampiyonu</small><b>${esc(champ.a)} ${esc(champ.n)} • ${champ.s}</b></div></div>`:""}
+  ${err?`<div class="err">${esc(err)}</div>`:`<div class="card"><label>Bu hafta • ${cur.length} kişi</label>${cur.length?`<ul class="lb">${show.map(row).join("")}${myI>=30?row(cur[myI],myI):""}</ul>`:`<div class="wait">Bu hafta henüz kimse oynamadı. İlk sen ol!</div>`}</div>`}
+  <button class="btn" id="bd">📅 Günün Yarışması'nı oyna</button></div>`;
+  $("bx").onclick=()=>{sfx.tap();renderHome()};
+  $("bd").onclick=()=>{ if(!me.n){ renderHome(); return; } sfx.tap(); createRoom(true,true); };
 }
 
 // ================= EŞLİ MOD (tek telefonda düello) =================
