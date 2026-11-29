@@ -1,0 +1,176 @@
+# Bilgi Yarışması — Proje Durumu
+
+_Son güncelleme: 29 Kasım 2026_
+
+> **Yeni oturuma not:** Bu dosyayı baştan sona oku. Kod değişiklikleri doğrudan `index.html` üzerinde yapılır ve `main` dalına gönderilir (GitHub Pages oradan yayınlar). Bir işe başlamadan önce kullanıcıdan onay al; "PLAN" bölümündeki sırayı izle.
+
+## Bağlantılar
+
+| | |
+|---|---|
+| Site | https://isik64.github.io/bilgi-yarismasi/ |
+| GitHub deposu | `isik64/bilgi-yarismasi` (main dalı, GitHub Pages ile yayında) |
+| Firebase Realtime DB | https://bilgi-yarismasi64-default-rtdb.europe-west1.firebasedatabase.app |
+| Yükleme sayfası (elle) | https://github.com/isik64/bilgi-yarismasi/upload/main |
+
+- Claude GitHub uygulaması depoya kurulu. Claude değişiklikleri doğrudan `main` dalına gönderebilir (oturuma "push" izni verilmesi gerekir).
+- Firebase kuralları yalnızca `rooms/$room` yoluna okuma/yazma izni veriyor.
+- Hatalı soru bildirimleri Firebase'de `rooms/_rapor` altında toplanıyor.
+- Firebase ücretsiz plan: aynı anda en fazla 100 bağlantı (tüm odaların toplamı).
+
+## Depodaki dosyalar
+
+| Dosya | Ne işe yarar |
+|---|---|
+| `index.html` | Oyunun tamamı tek dosyada; 8.067 soru içine gömülü (~1,5 MB) |
+| `DURUM.md` | Bu dosya |
+| `tools/soru_araci.py` | Soru bankasını Claude Batch API ile kontrol eden / yeni soru üreten araç (aşağıya bak) |
+| `logo.png` | Ana ekranın üstündeki kupa logosu (şeffaf arka plan, 720 px) |
+| `manifest.json` | Telefona uygulama olarak yükleme ayarları |
+| `sw.js` | Service worker: ağ öncelikli; internet yoksa son sürüm açılır |
+| `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` | Uygulama ikonları |
+
+## Oyun modları
+
+- **Tekli:** kişisel rekor tutulur.
+- **Eşli:** tek telefonda iki kişilik düello (üst yarı ters döner).
+- **Çok oyunculu oda:** 4 haneli oda kodu, herkes kendi telefonundan oynar. Rahat oynanan sayı yaklaşık 20-30 kişi (en fazla 3 kişiyle test edildi).
+- **📅 Günün Yarışması:** o gün herkese aynı 10 soru; sonuç 🟩🟥 karelerle paylaşılır.
+
+## Özellikler
+
+- Son soru çift puan (5+ soruluk oyunlarda).
+- Jokerler: her oyunda bir kez ✂️ 50:50 ve bir kez ⚡ 2x puan.
+- Seri bonusu (üst üste doğrular).
+- Odada emoji tepkileri.
+- Oyun sonu ödülleri: 👑 Şampiyon, ⚡ Şimşek, 🎯 Keskin nişancı, 🔥 Alev alev, 🍀 Şans bir dahakine, 🥄 Tahta kaşık, 🌟 Takım oyuncusu.
+- 📤 Sonucu paylaş.
+- Soru tekrarı yok: her telefon gördüğü soruları hatırlar.
+- Karışık modda kategoriler soru sayısıyla orantılı gelir.
+- 🚩 "Bu soruda hata mı var?" bildirme butonu.
+- Bayrak emojisini gösteremeyen cihazlarda Bayraklar kategorisi gizlenir.
+- Memleket sorularında il adı etiket olarak gösterilmez.
+
+## 29 Kasım'da yapılanlar (soru bankası)
+
+Claude Batch API ile (Max planın aylık API kredisinden, ~15 $):
+- 7.507 sorunun tamamı Opus ile kontrol edildi: ~590 düzeltme (bilgi hatası, ele veren uzun şık, yazım, ikinci doğru sayılabilecek şık).
+- 10 gerçek tekrar ve 1 hatalı Gündem sorusu silindi.
+- Her soruya **`z`** (zorluk) ve **`c`** (çocuğa uygun) alanları eklendi.
+- 6 yeni kategori ve Müzik/Emoji ek soruları eklendi (toplam 571 yeni soru), menüye (`CATS`, `PROV`) işlendi.
+- Gündem kategorisi web kaynaklarıyla tek tek doğrulandı (29 Kasım itibarıyla hepsi doğru).
+
+## Kategoriler (8.067 soru)
+
+| Kod | Kategori | Soru |
+|---|---|---|
+| L | 🏡 Memleket (81 il) | 2.724 |
+| C | 🌍 Coğrafya | 709 |
+| N | ➗ Matematik | 485 |
+| Q | 🇬🇧 İngilizce | 428 |
+| G | 🧠 Genel kültür | 316 |
+| V | 📜 Tarih | 265 |
+| B | 🧬 Biyoloji | 237 |
+| E | 📚 Edebiyat | 235 |
+| H | ✍️ Türkçe | 226 |
+| K | 🕵️ Sözel mantık | 211 (28 Kasım değişikliğiyle 78'e inecek) |
+| O | 🏰 Osmanlı | 199 |
+| A | 🚩 Bayraklar | 196 |
+| R | 🎵 Müzik | 189 |
+| P | ⚽ Spor | 176 |
+| I | ☪️ İslam & dini | 170 |
+| F | 🔬 Fen | 166 |
+| Z | 🧩 Mantık & aldatmaca | 139 |
+| W | 💰 Milyoner | 134 |
+| S | 🎬 Sinema | 131 |
+| D | 🥇 Türkiye'de ilkler | 110 (yeni) |
+| J | 😄 Emoji bulmaca | 109 |
+| M | 🍲 Mutfak | 103 |
+| T | 🧑‍🎨 Kim bu? | 96 (yeni) |
+| U | 🎞️ Yeşilçam | 69 (yeni) |
+| a | 🐾 İlginç bilgiler | 68 (yeni; hedef 125'ti) |
+| b | 🔤 Anagram | 67 (yeni) |
+| Y | 📰 Gündem | 59 |
+| X | 🛠️ Meslek bulma | 50 (yeni) |
+
+- **📍 Yöremiz** ayrı bir seçenek: Memleket sorularından Uşak, Afyonkarahisar, Kütahya, Denizli ve çevresi.
+- Memleket dağılımı dengesiz: illerde 20 ile 54 arası soru var (Bayburt, Iğdır, Kilis 20).
+
+## Soru biçimi
+
+`index.html` içinde tek satırlık `const Q=[...]` dizisi (JSON):
+
+```js
+{p:"C", q:"Soru metni", o:["Doğru cevap","Yanlış 1","Yanlış 2","Yanlış 3"], e:"Açıklama", t:"Uşak", z:2, c:1}
+```
+
+- `p`: kategori kodu. `o[0]` her zaman doğru cevap; oyun şıkları kendisi karıştırır.
+- `t` isteğe bağlı: Memleket sorularında il adı.
+- `z`: zorluk — 1 kolay (3.590), 2 orta (3.680), 3 zor (~790).
+- `c`: 1 ise çocuğa uygun. **Dikkat:** soruların %95'i `c:1` işaretli, tek başına ayırt edici değil. Çocuk modu için `z===1 && c===1` kullan (≈3.590 soru).
+- Bayrak soruları: `"🇹🇷\nBu bayrak hangi ülkeye aittir?"`; ilk satır büyük bayrak olarak gösterilir.
+- Anagram soruları: `"🔤 LEKAP\nBu harflerle hangi kelime yazılır?"` (şu an düz metin olarak görünüyor; istenirse `fmtQ` içinde büyük gösterilebilir).
+- Oyun kodu `z` ve `c` alanlarını **henüz kullanmıyor**.
+
+## Teknik notlar
+
+- Firebase compat SDK 10.12.2.
+- Oda yapısı: `rooms/{kod}/state` (oda sahibi yönetir) ve `rooms/{kod}/players/{id}`. Saat senkronu `.info/serverTimeOffset` ile.
+- localStorage: `by_seen` (görülen sorular), `by_best_{n}` (rekorlar), `by_daily_{tarih}` (Günün Yarışması).
+- Soru kimliği = soru metni + doğru cevaptan FNV hash. Metni ya da doğru cevabı değişen sorular telefonlarda "görülmemiş" sayılır.
+- Uygulama her açılışta 1,5 MB indiriyor (sorular HTML'e gömülü, SW ağ öncelikli). İleride soruları ayrı `questions.json` dosyasına alıp önbellekten yüklemek mobil veriyi azaltır.
+
+## Soru bankası aracı (`tools/soru_araci.py`)
+
+API kredisiyle (Claude Code limitinden değil) toplu soru işleri için. Kullanıcının bilgisayarında PowerShell'den çalışır:
+
+```
+pip install anthropic
+$env:ANTHROPIC_API_KEY="..."
+python soru_araci.py index.html
+```
+
+- Kontrol + etiketleme + yeni soru üretimi + üretilenlerin kontrolü yapar; çıktı `cikti/index.html`, `cikti/rapor.md`, `cikti/inceleme.csv`.
+- Yarıda kalırsa aynı komut kaldığı yerden devam eder (`calisma/durum.json`).
+- Yeni bir iş için yeniden çalıştırmadan önce `calisma` klasörünü silmek ya da aracı yeni işe göre düzenlemek gerekir. Üretilecek kategoriler dosyanın başındaki `YENI` ve `BUYUT` sözlüklerinde.
+
+## PLAN — Perşembe (öneri sırası)
+
+Önce: oturuma `isik64/bilgi-yarismasi` için GitHub gönderme izni ver. Kod işleri Claude Code / plan limitinden yapılır.
+
+1. **28 Kasım değişikliği** (henüz yapılmadı):
+   - Sözel mantık (K): 125 karakterden uzun 133 soruyu sil (211 → 78).
+   - Karışık modda K kategorisi yalnızca soru süresi 30 sn iken gelsin (`buildOrder(cat,n,t)`).
+   - Günün Yarışması havuzundan K çıkarılsın (`dailyOrder`).
+
+2. **⏱️ Soru geçiş süresi ve hızlı geçiş düğmesi** (tekli + oda):
+   - Şu an: cevap ekranı 9 sn (`REVEAL_MS=9000`) + 3 sn geri sayım (`PRE=3000`). Eşli modda 6,5 sn (`DUEL_REVEAL`).
+   - Soru süresi seçeneğinin yanına **"Geçiş süresi: 5 / 6 / 7 / 8 / 9 sn"** (varsayılan 9). Odada oda sahibi seçer, `state` ile herkese gider.
+   - **"Sonraki soru ⏭"** düğmesi ekranın görünen kısmına taşınacak (şu an aşağı kaydırmak gerekiyor). Yalnızca oda sahibi ve tekli oyuncu görür.
+
+3. **⚡ Hızlı tur:** 10 sn, 20 soru, yalnızca kısa sorular (≤60 karakter; 7.054 soru uygun). Hız bonusu 10 sn'ye göre.
+
+4. **🧒 Çocuk modu:** `z===1 && c===1` filtresi + emoji, hayvanlar, meslek, bayraklar ağırlıklı.
+
+5. **🥊 Rekabet modu** (oda):
+   - Her sorudan sonra tüm kategoriler arasından eşit olasılıkla rastgele 5 kategori sunulur (Karışık yok).
+   - Herkes 8 sn içinde birine oy verir; kimse vermezse rastgele.
+   - Sonuncu sıradaki oyuncunun oyu 1,5 sayılır.
+   - Animasyon: kutularda yazı soluklaşır, her kutu oy yüzdesi kadar alttan su gibi dolar → seçilmeyenler küçülüp kaybolur.
+   - Beraberlik: berabere kalanlar ortaya "ringe" çıkar, sırayla yanıp söner (önce yavaş sonra hızlanarak), birinde durur.
+
+6. **🤝 Takım modu** (oda): lobide 🔴/🔵 takım seçimi; oda sahibinde "🎲 Karıştır". Eşit olmayan takımlarda ortalama puan. Takımın hepsi doğruysa "🤝 Tam takım" bonusu.
+
+7. **🏆 Haftalık lider tablosu:** Günün Yarışması puanları `rooms/_lig_2026W49` gibi bir yolda; Pazartesi sıfırlanır.
+   - **Güvenlik:** mevcut kurallarla herkes bu yola yazıp silebilir (sahte puan, tabloyu silme). Yayına açılacaksa Firebase'de ayrı, sıkı bir kural yazılmalı.
+
+8. **Puanlama eklemeleri:** 🎯 bahis jokeri (puanın bir kısmı; bilirse 2 katı, bilemezse gider) ve az bilinen bonusu.
+
+9. **Odaya kişi sınırı** (örn. 30).
+
+## Diğer olası adımlar
+
+- Soru bankası (API aracıyla, ~birkaç $ her biri): Emoji bulmacayı ve İlginç bilgileri tamamlamak; az sorulu illeri en az 34'e çıkarmak (~360 soru); K silinince yerine kısa sözel mantık soruları; 💡 ipucu jokeri için her soruya ipucu.
+- Firebase'de `rooms/_rapor` altındaki hatalı soru bildirimlerini düzeltmek.
+- Gündem kategorisini düzenli güncellemek (web araması gerekir).
+- Uygulama mağazaları: Google Play (tek seferlik 25 $, 14 gün boyunca 12 test kullanıcısı şartı) ve App Store (yıllık 99 $).
