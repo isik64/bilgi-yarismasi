@@ -157,11 +157,32 @@ python soru_araci.py index.html
 - **Geçiş süresi:** ayarlarda "Sonraki soruya geçiş: 5/6/7/8/9 sn" (`set.g`, varsayılan 9; yalnızca tekli ve oda, eşli modda yok). Cevap ekranı süresi `S.rv` ile herkese gider.
 - **Sabit alt çubuk:** cevap ekranında sayaç çubuğu ve "Sonraki ⏭" düğmesi (`.nxdock`, `position:sticky`) ekranın altında durur. Bunun için `html,body` için `overflow-x:clip` eklendi (`hidden` sticky'yi bozuyordu).
 
-## PLAN (öneri sırası)
+## PLAN (öneri sırası) — 29 Kasım öğleden sonra
 
-Plandaki işlerin hepsi ve tasarım yenilemesi yapıldı. Sırada: kullanıcı geri bildirimi ve "Diğer olası adımlar".
+### 1. 🧒 Çocuk Modu ana ekrana (kod, ~15 dk)
+- Ana ekranda ayrı büyük kart: "🧒 Çocuk Modu". Tıklayınca çocuk ekranı açılır: 🙋 Tekli, ⚔️ Karşı Karşıya, 👥 Oda (kuzenlerle).
+- Çocuk modunda yalnızca çocuk soruları; sade ayarlar (soru sayısı 10/15, süre 20/30 sn), bahis jokeri ve az bilinen bonusu yok.
+- Konu listesinden "Çocuk" kalkar. 🛠️ Meslek bulma yalnızca çocuk modunda.
 
-**Tasarım:** `index.html` `<style>` sonunda "PREMIUM TEMA" bloğu (koyu lacivert + metalik altın; metin Plus Jakarta Sans, sayılar ve başlıklar Outfit; daha küçük yazı boyutları; koyu şık kutuları + renkli harf rozeti). Eski görünüme dönmek için o bloğu silmek ve font bağlantısını Nunito'ya geri almak yeterli.
+### 2. ⚙️ Ayar ekranını sadeleştirme (kod, ~30 dk)
+Sorun: 30 konu + 6 ayar satırı alt alta, "çarşaf gibi".
+- **Konu:** tek satır kart ("🎲 Karışık • Değiştir ›"). Basınca ayrı konu seçme ekranı: konular gruplu kutucuklar halinde
+  (Popüler: Karışık, Memleket, Yöremiz, Genel kültür, Milyoner • Tarih & Coğrafya • Bilim • Kültür & Sanat • Dil & Bulmaca • Eğlence & Spor).
+- **Temel ayarlar** tek kartta, yan yana bölmeli düğmeler: Soru sayısı, Süre.
+- **"Daha fazla ayar ▾"** (kapalı başlar): geçiş süresi, oyun türü (takım), konu seçimi (rekabet).
+- Altta sabit özet + Başla düğmesi ("Karışık • 10 soru • 20 sn ▶ Başla").
+
+### 3. 📚 Soru kalitesi (API aracı + kod)
+Durum: 7.934 sorunun 3.590'ı (%45) "kolay"; İngilizce %98, Anagram %85, Meslek %82, Türkçe %77, Matematik %73, Emoji %72 kolay.
+- **3a. Hemen (kod):** yetişkin modlarında (Karışık, Rekabet, Günün Yarışması) kolay sorular ~%20 ile sınırlı; tek konu seçilince önce orta/zor.
+- **3b. Yeniden etiketleme (API, ~2-4 $):** her soruya `k:1` = "çocuk düzeyi / fazla bariz" etiketi → yalnızca çocuk modunda çıkar. Ayrıca "zayıf soru" işareti (sıkıcı, bariz şıklı, belirsiz) → silinir ya da düzeltilir.
+- **3c. Kaliteli yeni sorular (API, ~5-10 $):** ölçüt: "aa bunu duymuştum" dedirten, şıkları akla yatkın; her soru ikinci kez kontrol edilir. Önce boşalan konular; hedef her konuda en az 150 orta/zor soru.
+- **3d.** Sonuçlar depoya işlenir, sayılar ve dağılım DURUM'a yazılır.
+
+### 4. Sonra
+- Haftalık lig için Firebase'de ayrı, sıkı kural.
+- Soruları ayrı `questions.json` dosyasına almak (açılışta 1,5 MB indirmesin).
+- Diğer olası adımlar (aşağıda).
 
 ## Diğer olası adımlar
 
