@@ -159,23 +159,16 @@ python soru_araci.py index.html
 
 ## PLAN (öneri sırası) — 29 Kasım öğleden sonra
 
-### 1. 🧒 Çocuk Modu ana ekrana (kod, ~15 dk)
-- Ana ekranda ayrı büyük kart: "🧒 Çocuk Modu". Tıklayınca çocuk ekranı açılır: 🙋 Tekli, ⚔️ Karşı Karşıya, 👥 Oda (kuzenlerle).
-- Çocuk modunda yalnızca çocuk soruları; sade ayarlar (soru sayısı 10/15, süre 20/30 sn), bahis jokeri ve az bilinen bonusu yok.
-- Konu listesinden "Çocuk" kalkar. 🛠️ Meslek bulma yalnızca çocuk modunda.
-
-### 2. ⚙️ Ayar ekranını sadeleştirme (kod, ~30 dk)
-Sorun: 30 konu + 6 ayar satırı alt alta, "çarşaf gibi".
-- **Konu:** tek satır kart ("🎲 Karışık • Değiştir ›"). Basınca ayrı konu seçme ekranı: konular gruplu kutucuklar halinde
-  (Popüler: Karışık, Memleket, Yöremiz, Genel kültür, Milyoner • Tarih & Coğrafya • Bilim • Kültür & Sanat • Dil & Bulmaca • Eğlence & Spor).
-- **Temel ayarlar** tek kartta, yan yana bölmeli düğmeler: Soru sayısı, Süre.
-- **"Daha fazla ayar ▾"** (kapalı başlar): geçiş süresi, oyun türü (takım), konu seçimi (rekabet).
-- Altta sabit özet + Başla düğmesi ("Karışık • 10 soru • 20 sn ▶ Başla").
+### ✅ Yapıldı (29 Kasım akşam)
+- 🧒 **Çocuk Modu** ana ekranda ayrı kart → Tek başına / Karşı Karşıya / Oda kur (`renderKids`, `KIDM`). Konu `KID`; ayarlar sade (soru 10/15/20, süre 20/30); bahis jokeri ve az bilinen bonusu yok. Konu listesinden "Çocuk" ve "Meslek bulma" kalktı (meslek yalnızca çocukta).
+- Havuzlar: `kidOk` = c=1 ve (k=1 ya da z=1) ve `KIDW` konuları; `adultOk` = k≠1 ve meslek değil. Yetişkin modlarında `pickMix` kolay (z=1) soruları ~%20 ile sınırlar (ölçüldü: %20,7). Günün Yarışması yalnızca orta/zor.
+- ⚙️ **Ayar ekranı:** konu tek kart ("Değiştir ›" → gruplu konu seçme ekranı `openCatPicker`), soru/süre bölmeli düğmeler, "Daha fazla ayar" (geçiş, takım, oylama) kapalı başlar, altta sabit özet + Başla (`.startdock`).
 
 ### 3. 📚 Soru kalitesi (API aracı + kod)
 Durum: 7.934 sorunun 3.590'ı (%45) "kolay"; İngilizce %98, Anagram %85, Meslek %82, Türkçe %77, Matematik %73, Emoji %72 kolay.
-- **3a. Hemen (kod):** yetişkin modlarında (Karışık, Rekabet, Günün Yarışması) kolay sorular ~%20 ile sınırlı; tek konu seçilince önce orta/zor.
-- **3b. Yeniden etiketleme (API, ~2-4 $):** her soruya `k:1` = "çocuk düzeyi / fazla bariz" etiketi → yalnızca çocuk modunda çıkar. Ayrıca "zayıf soru" işareti (sıkıcı, bariz şıklı, belirsiz) → silinir ya da düzeltilir.
+- **3a. ✅ Yapıldı** (yukarıda).
+- **3b-3c. Araç hazır: `tools/kalite_araci.py`** (ayıklama Opus 5.5, üretim Fable 5.2, kontrol Opus 5.5; her konuya 100, Genel kültür 250 yeni soru; Memleket, Bayraklar, Gündem, Meslek hariç). Kullanıcı kendi bilgisayarında çalıştırıyor; çıktı `cikti/index.html` + `rapor.md` Claude'a gönderilecek, Claude kontrol edip yayına alacak.
+- **3b. Yeniden etiketleme:** her soruya `k:1` = "çocuk düzeyi / fazla bariz" etiketi → yalnızca çocuk modunda çıkar. Ayrıca "zayıf soru" işareti (sıkıcı, bariz şıklı, belirsiz) → silinir ya da düzeltilir.
 - **3c. Kaliteli yeni sorular (API, ~5-10 $):** ölçüt: "aa bunu duymuştum" dedirten, şıkları akla yatkın; her soru ikinci kez kontrol edilir. Önce boşalan konular; hedef her konuda en az 150 orta/zor soru.
 - **3d.** Sonuçlar depoya işlenir, sayılar ve dağılım DURUM'a yazılır.
 
