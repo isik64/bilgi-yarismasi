@@ -376,21 +376,20 @@ const plain=o=>JSON.parse(JSON.stringify(o));
     db.ref(".info/connected").on("value",s=>{
       fbOnline=!!s.val(); fbReady=true;
       if(fbOnline&&myRef&&me.n){ myRef.onDisconnect().remove(); myRef.update({n:me.n,a:me.a}).catch(()=>{}); if(isHost&&roomRef){ roomRef.child("host").onDisconnect().set({on:false}); roomRef.child("host").set({on:true}).catch(()=>{}); } }
-      if(view==="home") renderHome();
+      if(view==="home") homeConn();
       if(view==="game"&&roomRef) banner(fbOnline?"":"İnternet bağlantısı koptu, yeniden bağlanılıyor…");
     });
-    setTimeout(()=>{ if(!fbReady){ fbReady=true; if(view==="home") renderHome(); } },6000);
+    setTimeout(()=>{ if(!fbReady){ fbReady=true; if(view==="home") homeConn(); } },6000);
   }catch(e){ db=null; fbReady=true; }
 })();
 
 // ================= ANA EKRAN =================
 function renderHome(){
   view="home"; renderKey=""; lastPhase=""; cancelAnimationFrame(raf); DU=null;
-  const mp=!!db&&fbOnline;
-  const conn=!fbReady?"Bağlantı kuruluyor…":(mp?"🟢 Çok oyunculu hazır":"⚪ Çok oyunculu için internet bağlantısı gerekli; tekli ve eşli mod çalışır");
+  const mp=!!db&&fbOnline, conn=connText();
   app.innerHTML=`<div class="enter">
   <div class="topbar"><span></span><button class="icon" id="snd">${SND.on?"🔊":"🔇"}</button></div>
-  <div class="logo"><img src="logo.png" alt="Bilgi Yarışması" onerror="this.parentNode.outerHTML='<h1 class=&quot;hero&quot;>Bilgi<br><span class=&quot;grad&quot;>Yarışması</span></h1>'"></div>
+  <div class="logo"><img src="logo.png" width="540" height="729" alt="Bilgi Yarışması" onerror="this.parentNode.outerHTML='<h1 class=&quot;hero&quot;>Bilgi<br><span class=&quot;grad&quot;>Yarışması</span></h1>'"></div>
   <p class="sub">81 ilden memleket soruları, sözel mantık, bayraklar, emoji bulmacalar, tarih, coğrafya, bilim ve daha fazlası: <b>${Q.length.toLocaleString("tr-TR")}</b> soru. Arkadaşlarınla canlı yarış!</p>
   <div class="card"><label>Adın</label><input id="nm" maxlength="14" placeholder="Örn. Mehmet" value="${esc(me.n)}">
     <label style="margin-top:14px">Avatarın</label><div class="avs">${AV.map(a=>`<div class="av ${a===me.a?"on":""}" data-a="${a}">${a}</div>`).join("")}</div></div>
@@ -415,6 +414,9 @@ function renderHome(){
   $("bLig").onclick=()=>{sfx.tap();renderLeague()};
   $("bDuel").onclick=()=>{ const n=clean($("nm").value); if(n){me.n=n;store("by_n",n)} store("by_a",me.a); sfx.tap(); duelSetup(); };
 }
+// bağlantı değişince ana ekranı baştan çizme (logo/animasyon titremesin); yalnızca durum ve düğmeleri güncelle
+const connText=()=>!fbReady?"Bağlantı kuruluyor…":(db&&fbOnline?"🟢 Çok oyunculu hazır":"⚪ Çok oyunculu için internet bağlantısı gerekli; tekli ve eşli mod çalışır");
+function homeConn(){ const mp=!!db&&fbOnline; ["bHost","bJoin","bLig"].forEach(i=>{const b=$(i); if(b) b.disabled=!mp}); const st=app.querySelector(".status"); if(st) st.textContent=connText(); }
 function saveMe(){
   const n=clean($("nm").value);
   if(!n){ joinErr="Önce adını yaz."; renderHome(); setTimeout(()=>{const i=$("nm"); if(i){i.focus(); i.classList.add("shake")}},50); return false; }
