@@ -145,25 +145,30 @@ python soru_araci.py index.html
 
 Önce: oturuma `isik64/bilgi-yarismasi` için GitHub gönderme izni ver. Kod işleri Claude Code / plan limitinden yapılır.
 
-1. **⚡ Hızlı tur:** 10 sn, 20 soru, yalnızca kısa sorular (≤60 karakter; 7.054 soru uygun). Hız bonusu 10 sn'ye göre.
+1. **🚪 Oyundan ayrılma düğmesi** (tekli, oda, eşli): oyun sırasında (soru, cevap ve geri sayım ekranlarında) ayrılmanın yolu yok, yalnızca lobide ← var.
+   - Üst çubuğa küçük bir "✕" düğmesi; basınca "Oyundan ayrılmak istiyor musun?" onayı.
+   - Oyuncu ayrılınca odadan düşer (`leaveRoom()` zaten var), ana menüye döner.
+   - Oda sahibi ayrılırsa oda herkes için kapanır (`roomRef.remove()`); onay penceresinde bu açıkça yazılmalı. Diğer telefonlarda "Oda sahibi ayrıldı" mesajı gösterilmeli.
 
-2. **🧒 Çocuk modu:** `z===1 && c===1` filtresi + emoji, hayvanlar, meslek, bayraklar ağırlıklı.
+2. **⚡ Hızlı tur:** 10 sn, 20 soru, yalnızca kısa sorular (≤60 karakter; 7.054 soru uygun). Hız bonusu 10 sn'ye göre.
 
-3. **🥊 Rekabet modu** (oda):
+3. **🧒 Çocuk modu:** `z===1 && c===1` filtresi + emoji, hayvanlar, meslek, bayraklar ağırlıklı.
+
+4. **🥊 Rekabet modu** (oda):
    - Her sorudan sonra tüm kategoriler arasından eşit olasılıkla rastgele 5 kategori sunulur (Karışık yok).
    - Herkes 8 sn içinde birine oy verir; kimse vermezse rastgele.
    - Sonuncu sıradaki oyuncunun oyu 1,5 sayılır.
    - Animasyon: kutularda yazı soluklaşır, her kutu oy yüzdesi kadar alttan su gibi dolar → seçilmeyenler küçülüp kaybolur.
    - Beraberlik: berabere kalanlar ortaya "ringe" çıkar, sırayla yanıp söner (önce yavaş sonra hızlanarak), birinde durur.
 
-4. **🤝 Takım modu** (oda): lobide 🔴/🔵 takım seçimi; oda sahibinde "🎲 Karıştır". Eşit olmayan takımlarda ortalama puan. Takımın hepsi doğruysa "🤝 Tam takım" bonusu.
+5. **🤝 Takım modu** (oda): lobide 🔴/🔵 takım seçimi; oda sahibinde "🎲 Karıştır". Eşit olmayan takımlarda ortalama puan. Takımın hepsi doğruysa "🤝 Tam takım" bonusu.
 
-5. **🏆 Haftalık lider tablosu:** Günün Yarışması puanları `rooms/_lig_2026W49` gibi bir yolda; Pazartesi sıfırlanır.
+6. **🏆 Haftalık lider tablosu:** Günün Yarışması puanları `rooms/_lig_2026W49` gibi bir yolda; Pazartesi sıfırlanır.
    - **Güvenlik:** mevcut kurallarla herkes bu yola yazıp silebilir (sahte puan, tabloyu silme). Yayına açılacaksa Firebase'de ayrı, sıkı bir kural yazılmalı.
 
-6. **Puanlama eklemeleri:** 🎯 bahis jokeri (puanın bir kısmı; bilirse 2 katı, bilemezse gider) ve az bilinen bonusu.
+7. **Puanlama eklemeleri:** 🎯 bahis jokeri (puanın bir kısmı; bilirse 2 katı, bilemezse gider) ve az bilinen bonusu.
 
-7. **Odaya kişi sınırı** (örn. 30).
+8. **Odaya kişi sınırı** (örn. 30).
 
 ## Diğer olası adımlar
 
