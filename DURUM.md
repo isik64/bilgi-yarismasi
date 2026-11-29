@@ -46,6 +46,8 @@ _Son güncelleme: 29 Kasım 2026 (gece)_
 - 🧒 Çocuk (`KID`): `z===1&&c===1` sorular; Emoji, İlginç bilgiler, Meslek, Bayraklar 3 kat ağırlıklı (`KIDW`). Memleket, Tarih, Osmanlı, Din, Edebiyat, Sözel mantık, Mantık, İlkler, Gündem, Yeşilçam yok.
 - Oyun sırasında ✕ ile ayrılma (tekli, oda, eşli). Oda sahibi ayrılırsa oda kapanır (onayda uyarılır).
 - Odaya en fazla 30 kişi (`MAXP`).
+- 🤝 Takım modu (oda ayarı "Oyun türü", `set.tm`): takımlar `S.tmA` (id→"r"/"b"), oyuncu isteği `players/{id}/tm` (ilk harf takım + rastgele ek). Yeni gelen küçük takıma girer; oda sahibinde "🎲 Takımları karıştır". Takım puanı = üyelerin ortalaması. Takımdaki herkes (en az 2 kişi) doğru bilirse herkese +200 (`TEAMB`).
+- Açılış: Firebase bağlanınca ana ekran yeniden çizilmez (`homeConn`); logo 540 px / 117 KB, boyutu tanımlı.
 - 🏆 Haftalık lig: Günün Yarışması'nın ilk sonucu `rooms/_lig_{2026W49}/{cihazId}/d/{tarih}` yoluna yazılır (cihaz kimliği localStorage `by_id`). Ana ekranda ve günlük bitiş ekranında "🏆 Haftalık lig": bu haftanın ilk 30'u ve geçen haftanın şampiyonu 👑. Hafta ISO (Pazartesi başlar).
   - **Güvenlik:** kurallar gereği herkes bu yola yazıp silebilir (sahte puan, tabloyu silme). Arkadaş grubu için sorun değil; büyürse Firebase'de `_lig_` için ayrı kural yazılmalı.
 - Seri bonusu (üst üste doğrular).
@@ -144,7 +146,7 @@ python soru_araci.py index.html
 
 ## 29 Kasım gecesi yapılanlar (kod)
 
-- 🏆 Haftalık lig.
+- 🏆 Haftalık lig, 🤝 Takım modu, açılıştaki titreme düzeltmesi.
 - 🚪 Ayrılma düğmesi, ⚡ Hızlı tur, 🧒 Çocuk modu, 🎯 Bahis jokeri, 💎 Az bilinen bonusu, odaya 30 kişi sınırı (ayrıntılar "Özellikler"de).
 - Jokerler artık oda sahibinde/tekli modda da her yeni oyunda sıfırlanıyor (önceden "Tekrar oyna" sonrası kullanılmış kalıyordu).
 
@@ -158,9 +160,7 @@ python soru_araci.py index.html
 
 Önce: oturuma `isik64/bilgi-yarismasi` için GitHub gönderme izni ver. Kod işleri Claude Code / plan limitinden yapılır.
 
-1. **🤝 Takım modu** (oda): lobide 🔴/🔵 takım seçimi; oda sahibinde "🎲 Karıştır". Eşit olmayan takımlarda ortalama puan. Takımın hepsi doğruysa "🤝 Tam takım" bonusu.
-
-2. **🥊 Rekabet modu** (oda):
+1. **🥊 Rekabet modu** (oda):
    - Her sorudan sonra tüm kategoriler arasından eşit olasılıkla rastgele 5 kategori sunulur (Karışık yok).
    - Herkes 8 sn içinde birine oy verir; kimse vermezse rastgele.
    - Sonuncu sıradaki oyuncunun oyu 1,5 sayılır.

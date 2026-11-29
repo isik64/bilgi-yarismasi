@@ -245,6 +245,16 @@ details.how summary{cursor:pointer;font-weight:800;color:#fff}
 .lgchamp{display:flex;align-items:center;gap:12px;border-color:rgba(255,200,61,.5);background:linear-gradient(120deg,rgba(255,200,61,.18),rgba(255,200,61,.04))}
 .lgchamp small{display:block;color:var(--mut);font-size:12px;font-weight:800}
 .lgchamp b{color:var(--gold)}
+.tcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tcol{border-radius:16px;padding:10px;background:rgba(0,0,0,.22);display:flex;flex-direction:column;gap:6px;min-width:0}
+.tcol.tr{box-shadow:inset 0 0 0 1.5px rgba(255,106,125,.55)}.tcol.tb{box-shadow:inset 0 0 0 1.5px rgba(90,149,255,.6)}
+.tcol .chip{margin-top:4px;font-size:13px}
+.tpl{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tpl span{font-size:20px;margin-right:4px}.tpl.me{color:var(--gold)}
+.tmcard{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.tmbox{text-align:center;border-radius:16px;padding:10px 6px;background:rgba(0,0,0,.22)}
+.tmbox.tr{box-shadow:inset 0 0 0 1.5px rgba(255,106,125,.5)}.tmbox.tb{box-shadow:inset 0 0 0 1.5px rgba(90,149,255,.55)}
+.tmbox.lead{background:rgba(255,200,61,.12)}
+.tmbox b{display:block;font-size:15px}.tmbox .tms{display:block;font-size:28px;font-weight:900;color:var(--gold)}.tmbox small{color:var(--mut);font-size:12px;font-weight:800}
 .daily{width:100%;margin:12px 0 0;background:linear-gradient(120deg,rgba(255,191,63,.22),rgba(255,106,125,.18));border-color:rgba(255,191,63,.5)}
 .newrec{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:12px;background:var(--gold);color:#2b1a00;font-weight:900}
 .logo{text-align:center;margin:-34px 0 6px}.logo img{width:min(68vw,270px);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));animation:logoIn .7s cubic-bezier(.2,1.4,.4,1) both}
@@ -351,7 +361,8 @@ function settingsHTML(set){
   return `<label>Konu</label><div class="chips">${CATS.filter(c=>FLAGS_OK||c[0]!=="A").map(([v,t])=>chip("cat",v,t)).join("")}</div>
   <label>Soru sayısı</label><div class="chips">${[10,15,20,30].map(n=>chip("n",n,n)).join("")}</div>
   <label>Soru başına süre</label><div class="chips">${[[10,"⚡ 10 sn"],[15,"15 sn"],[20,"20 sn"],[30,"30 sn"]].map(([t,l])=>chip("t",t,l)).join("")}</div>${"g" in set?`
-  <label>Sonraki soruya geçiş</label><div class="chips">${[5,6,7,8,9].map(g=>chip("g",g,g+" sn")).join("")}</div>`:""}`;
+  <label>Sonraki soruya geçiş</label><div class="chips">${[5,6,7,8,9].map(g=>chip("g",g,g+" sn")).join("")}</div>`:""}${"tm" in set?`
+  <label>Oyun türü</label><div class="chips">${chip("tm",0,"👤 Herkes tek")}${chip("tm",1,"🤝 Takım (🔴/🔵)")}</div>`:""}`;
 }
 function bindSettings(set,onChange){
   app.querySelectorAll(".chip[data-k]").forEach(b=>b.onclick=()=>{ sfx.tap(); const k=b.dataset.k;
@@ -362,7 +373,7 @@ function bindSettings(set,onChange){
 const FB_URL="https://bilgi-yarismasi64-default-rtdb.europe-west1.firebasedatabase.app";
 let db=null, fbReady=false, fbOnline=false, offset=0, roomRef=null, myRef=null, isHost=false, code=null, myPeer="me", hostOn=true;
 let me={n:store("by_n")||"",a:store("by_a")||AV[Math.floor(Math.random()*AV.length)]};
-let S=null, H={ans:{},x2used:{},betUsed:{},timer:null,present:new Set()};
+let S=null, H={ans:{},x2used:{},betUsed:{},tmReq:{},timer:null,present:new Set()};
 let L={gid:null,qn:-1,pick:null,used5050:false,usedX2:false,x2:false,usedBet:false,bet:false,hide:[]};
 let renderKey="", raf=null, view="home", joinErr="", lastPhase="", wTimer=null;
 let DU=null, DSET={n:10,t:20,cat:"ALL"}, DP=[{n:"",a:""},{n:"Oyuncu 2",a:"🐯"}];
@@ -403,7 +414,7 @@ function renderHome(){
   ${(()=>{ let d=null; try{d=JSON.parse(store("by_daily_"+todayKey())||"null")}catch(e){} return `<button class="mode tile daily" id="bDaily"><span>📅</span><b>Günün Yarışması</b><small>${d?`Bugünkü sonucun: ${d.ok}/10 • ${d.s} puan. Tekrar oynayabilirsin (ilk sonuç sayılır).`:"Herkese bugün aynı 10 soru. Skorunu paylaş, kim daha iyi?"}</small></button>`; })()}
   <button class="btn sec" id="bLig" ${mp?"":"disabled"}>🏆 Haftalık lig</button>
   ${joinErr?`<div class="err">${esc(joinErr)}</div>`:""}
-  <details class="how"><summary>Puanlama nasıl?</summary>Doğru cevap 500 puan, hızına göre +500'e kadar bonus. Üst üste doğrularda 🔥 seri bonusu (+100, +200, +300). Her oyunda bir kez <b>✂️ 50:50</b>, bir kez <b>⚡ 2x puan</b> ve bir kez <b>🎯 Bahis</b> jokeri (puanının dörtte birini ortaya koyarsın: bilirsen o kadar kazanırsın, bilemezsen kaybedersin). Odada 3+ kişiyle, az kişinin bildiği soruda <b>💎 Az bilinen</b> bonusu (+300'e kadar). <b>⚡ 10 sn</b> seçilirse hızlı tur: yalnızca kısa sorular. <b>Son soru çift puanlı</b>, sona kadar her şey değişebilir! Odada emoji ile tepki verebilirsiniz. Daha önce çıkan sorular bu telefonda tekrar gelmez. Odayı kuran ayarları seçer; diğerleri 4 haneli kodla katılır. Odayı kuran telefonun ekranı oyun boyunca açık kalmalı.</details>
+  <details class="how"><summary>Puanlama nasıl?</summary>Doğru cevap 500 puan, hızına göre +500'e kadar bonus. Üst üste doğrularda 🔥 seri bonusu (+100, +200, +300). Her oyunda bir kez <b>✂️ 50:50</b>, bir kez <b>⚡ 2x puan</b> ve bir kez <b>🎯 Bahis</b> jokeri (puanının dörtte birini ortaya koyarsın: bilirsen o kadar kazanırsın, bilemezsen kaybedersin). Odada 3+ kişiyle, az kişinin bildiği soruda <b>💎 Az bilinen</b> bonusu (+300'e kadar). <b>⚡ 10 sn</b> seçilirse hızlı tur: yalnızca kısa sorular. <b>🤝 Takım</b> modunda takım puanı üyelerin ortalamasıdır; takımdaki herkes doğru bilirse herkese <b>+200 tam takım</b> bonusu. <b>Son soru çift puanlı</b>, sona kadar her şey değişebilir! Odada emoji ile tepki verebilirsiniz. Daha önce çıkan sorular bu telefonda tekrar gelmez. Odayı kuran ayarları seçer; diğerleri 4 haneli kodla katılır. Odayı kuran telefonun ekranı oyun boyunca açık kalmalı.</details>
   </div>`;
   app.querySelectorAll(".av").forEach(el=>el.onclick=()=>{sfx.tap();me.a=el.dataset.a;app.querySelectorAll(".av").forEach(x=>x.classList.toggle("on",x===el))});
   $("snd").onclick=()=>{SND.on=!SND.on;store("by_snd",SND.on?"1":"0");$("snd").textContent=SND.on?"🔊":"🔇";sfx.tap()};
@@ -437,7 +448,7 @@ async function createRoom(solo,daily){
       roomRef.child("players").on("value",s=>hostPlayers(s.val()||{}));
     }catch(e){ isHost=false; roomRef=null; myRef=null; joinErr="Oda açılamadı. İnternet bağlantını kontrol edip tekrar dene."; return renderHome(); }
   } else code="solo";
-  S={v:3,gid:rid(),code,solo:!!solo,hn:me.n,phase:"lobby",set:{n:10,t:20,cat:"ALL",g:9},qn:0,total:0,qid:0,perm:[0,1,2,3],ac:0,pc:1,sc:{},dist:null};
+  S={v:3,gid:rid(),code,solo:!!solo,hn:me.n,phase:"lobby",set:solo?{n:10,t:20,cat:"ALL",g:9}:{n:10,t:20,cat:"ALL",g:9,tm:0},tmA:{},qn:0,total:0,qid:0,perm:[0,1,2,3],ac:0,pc:1,sc:{},dist:null};
   S.sc[myPeer]={n:me.n,a:me.a,s:0,st:0,r:null,prev:0,ok:0,fast:0};
   H.present=new Set([myPeer]);
   if(daily){ S.daily=todayKey(); S.set={n:10,t:20,cat:"ALL",g:9}; return startGame(); }
@@ -460,15 +471,32 @@ function hostPlayers(all){
     present.add(id);
     if(!S.sc[id]){ S.sc[id]={n:clean(pr.n),a:clean(pr.a,8)||"🙂",s:0,st:0,r:null,prev:0,ok:0,fast:0}; joined=true; }
     else { S.sc[id].n=clean(pr.n); S.sc[id].a=clean(pr.a,8)||"🙂"; }
+    if(typeof pr.tm==="string"&&pr.tm!==H.tmReq[id]){ H.tmReq[id]=pr.tm; if("rb".includes(pr.tm[0])) S.tmA[id]=pr.tm[0]; }
     const a=pr.ans;
     if(S.phase==="question"&&a&&a.gid===S.gid&&a.q===S.qn&&!H.ans[id]&&Number.isInteger(a.c)&&a.c>=0&&a.c<4) recordAnswer(id,a);
   }
   seeReacts(all);
-  if(S.phase==="lobby") for(const id of Object.keys(S.sc)) if(!present.has(id)) delete S.sc[id];
+  if(S.phase==="lobby") for(const id of Object.keys(S.sc)) if(!present.has(id)){ delete S.sc[id]; delete S.tmA[id]; }
+  autoTeams();
   H.present=present; S.pc=present.size;
   if(joined&&S.phase==="lobby") sfx.join();
   maybeEnd(); broadcast(); render();
 }
+// ---------- takım modu ----------
+const TM={r:["🔴","Kırmızı"],b:["🔵","Mavi"]}, TEAMB=200;
+const teamOn=()=>!!(S&&!S.solo&&S.set&&S.set.tm);
+function autoTeams(){ // takımı olmayanı küçük takıma koy
+  if(!S||S.solo) return; S.tmA=S.tmA||{};
+  for(const id in S.sc) if(!S.tmA[id]){ const c=teamCount(); S.tmA[id]=c.r<=c.b?"r":"b"; }
+}
+function teamCount(){ const c={r:0,b:0}; for(const id in S.sc){ const t=S.tmA&&S.tmA[id]; if(t) c[t]++; } return c; }
+function shuffleTeams(){ const ids=shuffle(Object.keys(S.sc)); S.tmA={}; ids.forEach((id,i)=>S.tmA[id]=i%2?"b":"r"); }
+function teamStats(){ const T={r:{n:0,s:0,p:0},b:{n:0,s:0,p:0}};
+  for(const id in S.sc){ const t=S.tmA&&S.tmA[id]; if(!T[t]) continue; T[t].n++; T[t].s+=S.sc[id].s; T[t].p+=S.sc[id].prev||0; }
+  for(const k in T){ const x=T[k]; x.avg=x.n?Math.round(x.s/x.n):0; x.pavg=x.n?Math.round(x.p/x.n):0; } return T; }
+function setMyTeam(t){ sfx.tap(); if(isHost){ S.tmA[myPeer]=t; broadcast(); renderKey=""; render(); } else if(myRef) myRef.update({tm:t+rid()}).catch(()=>{}); }
+function teamHTML(anim){ const T=teamStats(), w=T.r.avg===T.b.avg?"":T.r.avg>T.b.avg?"r":"b";
+  return `<div class="card tmcard">${["r","b"].map(k=>`<div class="tmbox t${k} ${w===k?"lead":""}"><b>${TM[k][0]} ${TM[k][1]}</b><span class="tms" data-from="${anim?T[k].pavg:T[k].avg}" data-to="${T[k].avg}">${anim?T[k].pavg:T[k].avg}</span><small>${T[k].n} kişi • ortalama</small></div>`).join("")}</div>`; }
 function recordAnswer(id,a){
   const now=Date.now(); if(now<S.openAt-400||S.phase!=="question") return;
   const x2=!!a.x2&&!H.x2used[id]; if(x2) H.x2used[id]=1;
@@ -477,6 +505,7 @@ function recordAnswer(id,a){
 }
 function maybeEnd(){ if(S.phase!=="question") return false; for(const id of H.present) if(!H.ans[id]) return false; setTimeout(endQuestion,300); return false; }
 function startGame(){
+  if(teamOn()){ autoTeams(); const c=teamCount(); if(!c.r||!c.b) shuffleTeams(); }
   S.order=S.daily?dailyOrder():buildOrder(S.set.cat,S.set.n,S.set.t); S.saved=false;
   S.total=S.order.length; S.gid=rid(); H.x2used={}; H.betUsed={};
   for(const id in S.sc) Object.assign(S.sc[id],{s:0,st:0,r:null,prev:0,ok:0,fast:0,h:"",mx:0,wr:0});
@@ -507,6 +536,10 @@ function endQuestion(){
       pts+=bet; sc.s+=pts; sc.ok=(sc.ok||0)+1; if(!sc.fast||ms<sc.fast) sc.fast=ms; sc.mx=Math.max(sc.mx||0,sc.st); sc.h=(sc.h||"")+"1";
       sc.r={ok:1,pts,x2:a.x2?1:0,st:sc.st,ms,fin:isFinalQ()?1:0,rare,bet};
     } else { sc.st=0; sc.s-=bet; sc.r={ok:0,pts:0,na:a?0:1,bet:-bet}; sc.h=(sc.h||"")+"0"; sc.wr=(sc.wr||0)+1; }
+  }
+  if(teamOn()) for(const t of ["r","b"]){ // 🤝 tam takım: takımdaki herkes (en az 2 kişi) doğru bildiyse herkese +200
+    const mem=[...H.present].filter(id=>S.tmA[id]===t&&S.sc[id]);
+    if(mem.length>=2&&mem.every(id=>H.ans[id]&&H.ans[id].c===0)) mem.forEach(id=>{ const sc=S.sc[id]; sc.s+=TEAMB; sc.r.pts+=TEAMB; sc.r.tb=TEAMB; });
   }
   S.rv=(S.set.g||REVEAL_MS/1000)*1000; S.dist=dist; S.phase="reveal"; S.nextAt=Date.now()+S.rv;
   H.timer=setTimeout(advance,S.rv);
@@ -605,7 +638,7 @@ function lbHTML(anim){
   const now=ranked(), prevRank={};
   [...now].sort((a,b)=>(b.prev||0)-(a.prev||0)).forEach((p,i)=>prevRank[p.id]=i);
   return `<ul class="lb">${now.map((p,i)=>{const from=anim?(prevRank[p.id]-i)*52:0;
-    return `<li class="${p.id===myPeer?"me":""} ${anim&&from?"mv":""}" style="--from:${from}px"><span class="rk">${i===0?"👑":i+1}</span><span class="e">${esc(p.a)}</span><span class="n">${esc(p.n)}${p.id===myPeer?" (sen)":""}</span>${anim&&p.r&&p.r.pts?`<span class="d">+${p.r.pts}</span>`:""}<span class="p" data-from="${anim?(p.prev||0):p.s}" data-to="${p.s}">${anim?(p.prev||0):p.s}</span></li>`}).join("")}</ul>`;
+    return `<li class="${p.id===myPeer?"me":""} ${anim&&from?"mv":""}" style="--from:${from}px"><span class="rk">${i===0?"👑":i+1}</span><span class="e">${esc(p.a)}</span><span class="n">${teamOn()&&S.tmA&&TM[S.tmA[p.id]]?TM[S.tmA[p.id]][0]+" ":""}${esc(p.n)}${p.id===myPeer?" (sen)":""}</span>${anim&&p.r&&p.r.pts?`<span class="d">+${p.r.pts}</span>`:""}<span class="p" data-from="${anim?(p.prev||0):p.s}" data-to="${p.s}">${anim?(p.prev||0):p.s}</span></li>`}).join("")}</ul>`;
 }
 function countUp(){
   app.querySelectorAll("[data-to]").forEach(el=>{
@@ -617,7 +650,7 @@ function countUp(){
 }
 function render(){
   if(!S) return; view="game";
-  const key=[S.phase,S.gid,S.qn,Object.keys(S.sc).length,JSON.stringify(S.set)].join("|");
+  const key=[S.phase,S.gid,S.qn,Object.keys(S.sc).length,JSON.stringify(S.set),S.phase==="lobby"?JSON.stringify(S.tmA||{}):""].join("|");
   if(key!==renderKey){ renderKey=key; phaseFx(); draw(); }
   else { const ac=$("ac"); if(ac&&!S.solo) ac.textContent=`${S.ac||0}/${S.pc||1} kişi cevapladı`; }
 }
@@ -632,20 +665,26 @@ function draw(){
   if(S.phase==="reveal") return drawReveal();
   if(S.phase==="final") return drawFinal();
 }
+function lobbyTeams(){ const tm=S.tmA||{}, mine=tm[myPeer];
+  const col=k=>`<div class="tcol t${k}"><b>${TM[k][0]} ${TM[k][1]}</b>${Object.entries(S.sc).filter(([id])=>tm[id]===k).map(([id,p])=>`<div class="tpl ${id===myPeer?"me":""}"><span>${esc(p.a)}</span>${esc(p.n)}</div>`).join("")||`<small class="mut">Boş</small>`}
+    ${mine!==k?`<button class="chip" data-team="${k}">${TM[k][0]} Bu takıma geç</button>`:""}</div>`;
+  return `<div class="tcols">${col("r")}${col("b")}</div>${isHost?`<button class="btn sec" id="bmix" style="margin-top:12px">🎲 Takımları karıştır</button>`:""}`; }
 function drawLobby(){
   L.qn=-1; L.pick=null; L.hide=[]; L.x2=false;
   const players=Object.values(S.sc), set=S.set;
   app.innerHTML=`<div class="enter">
   <div class="topbar"><button class="icon" id="bx">←</button><b>${S.solo?"🙋 Tekli Mod":"👥 Oda"}</b><button class="icon" id="snd">${SND.on?"🔊":"🔇"}</button></div>
   ${S.solo?"":`<div class="card codebox"><label>Oda kodu</label><div class="code">${esc(S.code)}</div><button class="copy" id="cp">📋 Kodu kopyala</button><div class="sub" style="margin:8px 0 0">Arkadaşların bu sayfayı açıp kodu girsin.</div></div>
-  <div class="card"><label>Oyuncular • ${players.length}</label><div class="plist">${players.map(p=>`<div class="pl"><span class="e">${esc(p.a)}</span>${esc(p.n)}</div>`).join("")}</div>${reactHTML()}</div>`}
+  <div class="card"><label>Oyuncular • ${players.length}</label>${teamOn()?lobbyTeams():`<div class="plist">${players.map(p=>`<div class="pl"><span class="e">${esc(p.a)}</span>${esc(p.n)}</div>`).join("")}</div>`}${reactHTML()}</div>`}
   ${isHost?`<div class="card">${settingsHTML(set)}<button class="btn" id="bs">▶ ${S.solo?"Başla":"Oyunu Başlat"}</button></div>`
-  :`<div class="card waitcard"><div style="font-size:34px">⏳</div><span class="dots">${esc(S.hn||"Oda sahibi")} oyunu başlatınca sorular gelecek</span><div class="sub" style="margin:8px 0 0">${(CATS.find(c=>c[0]===set.cat)||["",""])[1]} • ${set.n} soru • ${set.t} sn${set.g?` • geçiş ${set.g} sn`:""}</div></div>`}
+  :`<div class="card waitcard"><div style="font-size:34px">⏳</div><span class="dots">${esc(S.hn||"Oda sahibi")} oyunu başlatınca sorular gelecek</span><div class="sub" style="margin:8px 0 0">${(CATS.find(c=>c[0]===set.cat)||["",""])[1]} • ${set.n} soru • ${set.t} sn${set.g?` • geçiş ${set.g} sn`:""}${set.tm?" • 🤝 Takım":""}</div></div>`}
   </div>`;
   $("bx").onclick=()=>{leaveRoom();renderHome()};
   $("snd").onclick=()=>{SND.on=!SND.on;store("by_snd",SND.on?"1":"0");$("snd").textContent=SND.on?"🔊":"🔇"};
   const cp=$("cp"); if(cp) cp.onclick=()=>{ try{navigator.clipboard.writeText(S.code).then(()=>cp.textContent="✓ Kopyalandı",()=>{})}catch(e){} };
-  if(isHost){ bindSettings(S.set,()=>{broadcast();renderKey="";render()}); $("bs").onclick=()=>{sfx.go();startGame()}; }
+  if(isHost){ bindSettings(S.set,()=>{ if(teamOn()) autoTeams(); broadcast();renderKey="";render()}); $("bs").onclick=()=>{sfx.go();startGame()}; }
+  app.querySelectorAll("[data-team]").forEach(b=>b.onclick=()=>setMyTeam(b.dataset.team));
+  const mx=$("bmix"); if(mx) mx.onclick=()=>{ sfx.tap(); shuffleTeams(); broadcast(); renderKey=""; render(); };
   bindReacts();
 }
 function drawQuestion(){
@@ -683,7 +722,7 @@ function drawQuestion(){
 function drawReveal(){
   const q=Q[S.qid], ms=myScore(), r=ms.r, tot=Math.max(1,S.pc||1), prank=false;
   let res;
-  if(r&&r.ok) res=`<div class="res ok"><span class="pts">+${r.pts}</span><small>${prank?"Tebrikler, uyanıksın! 😎":"Doğru!"} ${r.fin?"🔥 Final sorusu 2 kat! ":""}${r.x2?"⚡ 2x joker işe yaradı. ":""}${r.rare?`💎 Az bilinen +${r.rare}. `:""}${r.bet?`🎯 Bahis +${r.bet}. `:""}${r.st>=2?`🔥 ${r.st} doğru üst üste`:""}${r.ms!=null?` • ${fmtS(r.ms)}`:""}</small></div>`;
+  if(r&&r.ok) res=`<div class="res ok"><span class="pts">+${r.pts}</span><small>${prank?"Tebrikler, uyanıksın! 😎":"Doğru!"} ${r.fin?"🔥 Final sorusu 2 kat! ":""}${r.x2?"⚡ 2x joker işe yaradı. ":""}${r.rare?`💎 Az bilinen +${r.rare}. `:""}${r.tb?`🤝 Tam takım +${r.tb}. `:""}${r.bet?`🎯 Bahis +${r.bet}. `:""}${r.st>=2?`🔥 ${r.st} doğru üst üste`:""}${r.ms!=null?` • ${fmtS(r.ms)}`:""}</small></div>`;
   else if(r&&r.na) res=`<div class="res bad">⏰ Süre doldu<small>Bu soruda puan yok${r.bet?` • 🎯 Bahis ${r.bet}`:""}</small></div>`;
   else res=`<div class="res bad">${prank?"😂 Kandın!":"Yanlış!"}<small>${prank?"Cevap sorunun içindeydi":"Seri sıfırlandı"}${r&&r.bet?` • 🎯 Bahis ${r.bet}`:""}</small></div>`;
   app.innerHTML=`<div class="enter">
@@ -693,6 +732,7 @@ function drawReveal(){
   ${S.perm.map((bi,pos)=>`<div class="ropt ${bi===0?"right":""} ${L.pick===bi?"mine":""}">${S.dist&&!S.solo?`<i class="fill" style="--w:${S.dist[bi]/tot*100}%"></i>`:""}<span class="lt">${bi===0?"✓":LET[pos]}</span><span class="${otC(q.o[bi])}">${esc(q.o[bi])}</span>${S.dist&&!S.solo?`<span class="cnt">${S.dist[bi]} 👤</span>`:""}</div>`).join("")}
   <p class="exp">💡 ${esc(q.e)}</p><button class="rep" id="rep">🚩 Bu soruda hata mı var? Bildir</button></div>
   ${reactHTML()}
+  ${teamOn()?teamHTML(true):""}
   ${S.solo?"":`<div class="card"><div class="lbh"><label>Sıralama</label></div>${lbHTML(true)}</div>`}
   <div class="nxdock"><div class="nxrow"><div class="nxinfo"><div class="nxbar"><i id="nb"></i></div><div class="wait" id="nx"></div></div>
   ${isHost?`<button class="btn nxbtn" id="bn">${S.qn+1<S.total?"Sonraki ⏭":"Sonuçlar 🏁"}</button>`:""}</div></div></div>`;
@@ -727,12 +767,14 @@ function drawFinal(){
   const url=location.href.split("#")[0].split("?")[0];
   const shareT=S.daily?`📅 Günün Yarışması ${S.daily.split("-").reverse().join(".")}\n${gridOf(mine.h)}\n${mine.ok||0}/10 doğru • ${mine.s} puan\nSen de dene: ${url}`
     :S.solo?`🏆 Bilgi Yarışması\n${gridOf(mine.h)}\n${S.total} sorudan ${mine.ok||0} doğru • ${mine.s} puan\nSen de dene: ${url}`
+    :teamOn()?`🏆 Bilgi Yarışması • Takım\n${["r","b"].map(k=>`${TM[k][0]} ${TM[k][1]}: ${teamStats()[k].avg}`).join("\n")}\nSen de dene: ${url}`
     :`🏆 Bilgi Yarışması\n${r.slice(0,5).map((p,i)=>`${["🥇","🥈","🥉","4.","5."][i]} ${p.n} ${p.s}`).join("\n")}\nSen de dene: ${url}`;
   app.innerHTML=`<div class="enter">
-  <h1 class="hero" style="text-align:center;font-size:34px;margin-top:10px">${S.daily?"📅 Günün Yarışması":S.solo?"🏁 Bitti!":myRank===1?"👑 Şampiyon sensin!":"🏁 Oyun bitti!"}</h1>
+  <h1 class="hero" style="text-align:center;font-size:34px;margin-top:10px">${S.daily?"📅 Günün Yarışması":S.solo?"🏁 Bitti!":teamOn()?teamTitle():myRank===1?"👑 Şampiyon sensin!":"🏁 Oyun bitti!"}</h1>
   <p class="sub" style="text-align:center">${S.solo?`${S.total} sorudan ${mine.ok||0} doğru • ${mine.s} puan`:`${myRank}. oldun • ${mine.s} puan • ${mine.ok||0}/${S.total} doğru`}
   ${S.solo&&!S.daily?`<br>${rec?`<span class="newrec">🎉 Yeni rekor!</span>`:`🏅 Rekorun (${S.total} soru): ${S.best}`}`:""}
   ${S.daily&&dailyPrev?`<br><small>Bugünkü ilk sonucun sayılır: ${dailyPrev.ok}/10 • ${dailyPrev.s} puan</small>`:""}</p>
+  ${teamOn()?teamHTML(false):""}
   ${S.solo?`<div class="grid">${gridOf(mine.h)}</div>`:`<div class="podium">${pd(top[1],"p2",2)}${pd(top[0],"p1",1)}${pd(top[2],"p3",3)}</div>`}
   ${S.solo?`<div class="stats"><div class="stat"><b>${mine.ok||0}/${S.total}</b><small>Doğru cevabın</small></div><div class="stat"><b>${mine.fast?fmtS(mine.fast):"–"}</b><small>En hızlı doğrun</small></div></div>`:awardsHTML(r)}
   ${S.solo?"":`<div class="card">${lbHTML(false)}</div>${reactHTML()}`}
@@ -745,8 +787,11 @@ function drawFinal(){
   if(S.daily) $("blg").onclick=()=>{sfx.tap();leaveRoom();renderLeague()};
   $("bh").onclick=()=>{leaveRoom();renderHome()};
   bindReacts();
-  if(S.solo||myRank===1){ sfx.win(); confetti(); } else sfx.lose();
+  const won=teamOn()?teamWinner()===(S.tmA||{})[myPeer]:myRank===1;
+  if(S.solo||won){ sfx.win(); confetti(); } else sfx.lose();
 }
+function teamWinner(){ const T=teamStats(); return T.r.avg===T.b.avg?"":T.r.avg>T.b.avg?"r":"b"; }
+function teamTitle(){ const w=teamWinner(); return w?`${TM[w][0]} ${TM[w][1]} takım kazandı!`:"🤝 Takımlar berabere!"; }
 function confetti(){
   const c=$("conf"); c.innerHTML="";
   const cols=["#ffd75e","#ff6a7d","#5a95ff","#35d896","#ffbf3f","#ff7aa8","#fff"];
