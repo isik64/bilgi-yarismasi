@@ -161,7 +161,7 @@ python soru_araci.py index.html
 
 Plandaki işlerin hepsi ve tasarım yenilemesi yapıldı. Sırada: kullanıcı geri bildirimi ve "Diğer olası adımlar".
 
-**Tasarım:** `index.html` `<style>` sonunda "PREMIUM TEMA" bloğu (koyu lacivert + metalik altın, Plus Jakarta Sans, koyu şık kutuları + renkli harf rozeti). Eski görünüme dönmek için o bloğu silmek ve font bağlantısını Nunito'ya geri almak yeterli.
+**Tasarım:** `index.html` `<style>` sonunda "PREMIUM TEMA" bloğu (koyu lacivert + metalik altın; metin Plus Jakarta Sans, sayılar ve başlıklar Outfit; daha küçük yazı boyutları; koyu şık kutuları + renkli harf rozeti). Eski görünüme dönmek için o bloğu silmek ve font bağlantısını Nunito'ya geri almak yeterli.
 
 ## Diğer olası adımlar
 
