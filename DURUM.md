@@ -1,6 +1,6 @@
 # Bilgi Yarışması — Proje Durumu
 
-_Son güncelleme: 29 Kasım 2026_
+_Son güncelleme: 29 Kasım 2026 (akşam)_
 
 > **Yeni oturuma not:** Bu dosyayı baştan sona oku. Kod değişiklikleri doğrudan `index.html` üzerinde yapılır ve `main` dalına gönderilir (GitHub Pages oradan yayınlar). Bir işe başlamadan önce kullanıcıdan onay al; "PLAN" bölümündeki sırayı izle.
 
@@ -22,7 +22,7 @@ _Son güncelleme: 29 Kasım 2026_
 
 | Dosya | Ne işe yarar |
 |---|---|
-| `index.html` | Oyunun tamamı tek dosyada; 8.067 soru içine gömülü (~1,5 MB) |
+| `index.html` | Oyunun tamamı tek dosyada; 7.934 soru içine gömülü (~1,5 MB) |
 | `DURUM.md` | Bu dosya |
 | `tools/soru_araci.py` | Soru bankasını Claude Batch API ile kontrol eden / yeni soru üreten araç (aşağıya bak) |
 | `logo.png` | Ana ekranın üstündeki kupa logosu (şeffaf arka plan, 720 px) |
@@ -48,6 +48,7 @@ _Son güncelleme: 29 Kasım 2026_
 - Soru tekrarı yok: her telefon gördüğü soruları hatırlar.
 - Karışık modda kategoriler soru sayısıyla orantılı gelir.
 - 🚩 "Bu soruda hata mı var?" bildirme butonu.
+- Soru arası geçiş süresi tekli ve odada seçilebilir (5-9 sn, varsayılan 9). Cevap ekranında sayaç ve "Sonraki ⏭" düğmesi ekranın altına sabit.
 - Bayrak emojisini gösteremeyen cihazlarda Bayraklar kategorisi gizlenir.
 - Memleket sorularında il adı etiket olarak gösterilmez.
 
@@ -60,7 +61,7 @@ Claude Batch API ile (Max planın aylık API kredisinden, ~15 $):
 - 6 yeni kategori ve Müzik/Emoji ek soruları eklendi (toplam 571 yeni soru), menüye (`CATS`, `PROV`) işlendi.
 - Gündem kategorisi web kaynaklarıyla tek tek doğrulandı (29 Kasım itibarıyla hepsi doğru).
 
-## Kategoriler (8.067 soru)
+## Kategoriler (7.934 soru)
 
 | Kod | Kategori | Soru |
 |---|---|---|
@@ -73,7 +74,7 @@ Claude Batch API ile (Max planın aylık API kredisinden, ~15 $):
 | B | 🧬 Biyoloji | 237 |
 | E | 📚 Edebiyat | 235 |
 | H | ✍️ Türkçe | 226 |
-| K | 🕵️ Sözel mantık | 211 (28 Kasım değişikliğiyle 78'e inecek) |
+| K | 🕵️ Sözel mantık | 78 (karışık modda yalnızca 30 sn'lik oyunlarda gelir; Günün Yarışması'nda yok) |
 | O | 🏰 Osmanlı | 199 |
 | A | 🚩 Bayraklar | 196 |
 | R | 🎵 Müzik | 189 |
@@ -134,39 +135,35 @@ python soru_araci.py index.html
 - Yarıda kalırsa aynı komut kaldığı yerden devam eder (`calisma/durum.json`).
 - Yeni bir iş için yeniden çalıştırmadan önce `calisma` klasörünü silmek ya da aracı yeni işe göre düzenlemek gerekir. Üretilecek kategoriler dosyanın başındaki `YENI` ve `BUYUT` sözlüklerinde.
 
-## PLAN — Perşembe (öneri sırası)
+## 29 Kasım akşamı yapılanlar (kod)
+
+- **28 Kasım değişikliği:** Sözel mantıktan 125 karakterden uzun 133 soru silindi (211 → 78). `buildOrder(cat,n,t)`: karışık modda K yalnızca `t===30` iken gelir. `dailyOrder` havuzundan K çıkarıldı.
+- **Geçiş süresi:** ayarlarda "Sonraki soruya geçiş: 5/6/7/8/9 sn" (`set.g`, varsayılan 9; yalnızca tekli ve oda, eşli modda yok). Cevap ekranı süresi `S.rv` ile herkese gider.
+- **Sabit alt çubuk:** cevap ekranında sayaç çubuğu ve "Sonraki ⏭" düğmesi (`.nxdock`, `position:sticky`) ekranın altında durur. Bunun için `html,body` için `overflow-x:clip` eklendi (`hidden` sticky'yi bozuyordu).
+
+## PLAN (öneri sırası)
 
 Önce: oturuma `isik64/bilgi-yarismasi` için GitHub gönderme izni ver. Kod işleri Claude Code / plan limitinden yapılır.
 
-1. **28 Kasım değişikliği** (henüz yapılmadı):
-   - Sözel mantık (K): 125 karakterden uzun 133 soruyu sil (211 → 78).
-   - Karışık modda K kategorisi yalnızca soru süresi 30 sn iken gelsin (`buildOrder(cat,n,t)`).
-   - Günün Yarışması havuzundan K çıkarılsın (`dailyOrder`).
+1. **⚡ Hızlı tur:** 10 sn, 20 soru, yalnızca kısa sorular (≤60 karakter; 7.054 soru uygun). Hız bonusu 10 sn'ye göre.
 
-2. **⏱️ Soru geçiş süresi ve hızlı geçiş düğmesi** (tekli + oda):
-   - Şu an: cevap ekranı 9 sn (`REVEAL_MS=9000`) + 3 sn geri sayım (`PRE=3000`). Eşli modda 6,5 sn (`DUEL_REVEAL`).
-   - Soru süresi seçeneğinin yanına **"Geçiş süresi: 5 / 6 / 7 / 8 / 9 sn"** (varsayılan 9). Odada oda sahibi seçer, `state` ile herkese gider.
-   - **"Sonraki soru ⏭"** düğmesi ekranın görünen kısmına taşınacak (şu an aşağı kaydırmak gerekiyor). Yalnızca oda sahibi ve tekli oyuncu görür.
+2. **🧒 Çocuk modu:** `z===1 && c===1` filtresi + emoji, hayvanlar, meslek, bayraklar ağırlıklı.
 
-3. **⚡ Hızlı tur:** 10 sn, 20 soru, yalnızca kısa sorular (≤60 karakter; 7.054 soru uygun). Hız bonusu 10 sn'ye göre.
-
-4. **🧒 Çocuk modu:** `z===1 && c===1` filtresi + emoji, hayvanlar, meslek, bayraklar ağırlıklı.
-
-5. **🥊 Rekabet modu** (oda):
+3. **🥊 Rekabet modu** (oda):
    - Her sorudan sonra tüm kategoriler arasından eşit olasılıkla rastgele 5 kategori sunulur (Karışık yok).
    - Herkes 8 sn içinde birine oy verir; kimse vermezse rastgele.
    - Sonuncu sıradaki oyuncunun oyu 1,5 sayılır.
    - Animasyon: kutularda yazı soluklaşır, her kutu oy yüzdesi kadar alttan su gibi dolar → seçilmeyenler küçülüp kaybolur.
    - Beraberlik: berabere kalanlar ortaya "ringe" çıkar, sırayla yanıp söner (önce yavaş sonra hızlanarak), birinde durur.
 
-6. **🤝 Takım modu** (oda): lobide 🔴/🔵 takım seçimi; oda sahibinde "🎲 Karıştır". Eşit olmayan takımlarda ortalama puan. Takımın hepsi doğruysa "🤝 Tam takım" bonusu.
+4. **🤝 Takım modu** (oda): lobide 🔴/🔵 takım seçimi; oda sahibinde "🎲 Karıştır". Eşit olmayan takımlarda ortalama puan. Takımın hepsi doğruysa "🤝 Tam takım" bonusu.
 
-7. **🏆 Haftalık lider tablosu:** Günün Yarışması puanları `rooms/_lig_2026W49` gibi bir yolda; Pazartesi sıfırlanır.
+5. **🏆 Haftalık lider tablosu:** Günün Yarışması puanları `rooms/_lig_2026W49` gibi bir yolda; Pazartesi sıfırlanır.
    - **Güvenlik:** mevcut kurallarla herkes bu yola yazıp silebilir (sahte puan, tabloyu silme). Yayına açılacaksa Firebase'de ayrı, sıkı bir kural yazılmalı.
 
-8. **Puanlama eklemeleri:** 🎯 bahis jokeri (puanın bir kısmı; bilirse 2 katı, bilemezse gider) ve az bilinen bonusu.
+6. **Puanlama eklemeleri:** 🎯 bahis jokeri (puanın bir kısmı; bilirse 2 katı, bilemezse gider) ve az bilinen bonusu.
 
-9. **Odaya kişi sınırı** (örn. 30).
+7. **Odaya kişi sınırı** (örn. 30).
 
 ## Diğer olası adımlar
 
