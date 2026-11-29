@@ -22,8 +22,9 @@ _Son güncelleme: 29 Kasım 2026 (gece)_
 
 | Dosya | Ne işe yarar |
 |---|---|
-| `index.html` | Oyunun tamamı tek dosyada; 7.934 soru içine gömülü (~1,5 MB) |
+| `index.html` | Oyunun tamamı tek dosyada; 9.525 soru içine gömülü (~2.1 MB) |
 | `DURUM.md` | Bu dosya |
+| `tools/kalite_araci.py` | Kalite turu aracı: ayıklama (Opus), üretim (Fable), kontrol (Opus) |
 | `tools/soru_araci.py` | Soru bankasını Claude Batch API ile kontrol eden / yeni soru üreten araç (aşağıya bak) |
 | `logo.png` | Ana ekranın üstündeki kupa logosu (şeffaf arka plan, 720 px) |
 | `manifest.json` | Telefona uygulama olarak yükleme ayarları |
@@ -71,38 +72,45 @@ Claude Batch API ile (Max planın aylık API kredisinden, ~15 $):
 - 6 yeni kategori ve Müzik/Emoji ek soruları eklendi (toplam 571 yeni soru), menüye (`CATS`, `PROV`) işlendi.
 - Gündem kategorisi web kaynaklarıyla tek tek doğrulandı (29 Kasım itibarıyla hepsi doğru).
 
-## Kategoriler (7.934 soru)
 
-| Kod | Kategori | Soru |
-|---|---|---|
-| L | 🏡 Memleket (81 il) | 2.724 |
-| C | 🌍 Coğrafya | 709 |
-| N | ➗ Matematik | 485 |
-| Q | 🇬🇧 İngilizce | 428 |
-| G | 🧠 Genel kültür | 316 |
-| V | 📜 Tarih | 265 |
-| B | 🧬 Biyoloji | 237 |
-| E | 📚 Edebiyat | 235 |
-| H | ✍️ Türkçe | 226 |
-| K | 🕵️ Sözel mantık | 78 (karışık modda yalnızca 30 sn'lik oyunlarda gelir; Günün Yarışması'nda yok) |
-| O | 🏰 Osmanlı | 199 |
-| A | 🚩 Bayraklar | 196 |
-| R | 🎵 Müzik | 189 |
-| P | ⚽ Spor | 176 |
-| I | ☪️ İslam & dini | 170 |
-| F | 🔬 Fen | 166 |
-| Z | 🧩 Mantık & aldatmaca | 139 |
-| W | 💰 Milyoner | 134 |
-| S | 🎬 Sinema | 131 |
-| D | 🥇 Türkiye'de ilkler | 110 (yeni) |
-| J | 😄 Emoji bulmaca | 109 |
-| M | 🍲 Mutfak | 103 |
-| T | 🧑‍🎨 Kim bu? | 96 (yeni) |
-| U | 🎞️ Yeşilçam | 69 (yeni) |
-| a | 🐾 İlginç bilgiler | 68 (yeni; hedef 125'ti) |
-| b | 🔤 Anagram | 67 (yeni) |
-| Y | 📰 Gündem | 59 |
-| X | 🛠️ Meslek bulma | 50 (yeni) |
+## 29 Kasım gecesi: soru kalitesi turu (kalite_araci.py)
+- 7.934 soru Opus ile ayıklandı: 834 silindi (542'si Memleket kalıp soruları: ilçe/plaka/komşu/bölge; 22'si Yöremiz), 1.759 soru `k:1` (çocuk düzeyi → yalnızca Çocuk modu).
+- Fable ile 24 konuya yeni soru üretildi, Opus kontrolünden geçen 2.426 soru eklendi (konu başına 100; Genel kültür 198, Milyoner 83, Emoji 55).
+- Her soruda `g` (kalite 1-3) alanı da var. Toplam 9.525 soru.
+- Geri alma: silinen Memleket soruları istenirse önceki commit'ten (`9957eea`) geri getirilebilir.
+
+## Kategoriler (9.525 soru — 29 Kasım kalite turu sonrası)
+
+| Kod | Kategori | Toplam | Yetişkin (k≠1) |
+|---|---|---|---|
+| L | 🏡 Memleket | 2.182 | 1.973 |
+| C | 🌍 Coğrafya | 754 | 507 |
+| Q | 🇬🇧 İngilizce | 519 | 105 |
+| G | 🧠 Genel kültür | 497 | 417 |
+| N | ➗ Matematik | 493 | 251 |
+| V | 📜 Tarih | 345 | 325 |
+| B | 🧬 Biyoloji | 333 | 270 |
+| H | ✍️ Türkçe | 321 | 187 |
+| E | 📚 Edebiyat | 318 | 313 |
+| R | 🎵 Müzik | 285 | 269 |
+| O | 🏰 Osmanlı | 274 | 267 |
+| P | ⚽ Spor | 271 | 255 |
+| I | ☪️ İslam & dini | 269 | 245 |
+| F | 🔬 Fen | 258 | 230 |
+| Z | 🧩 Mantık & aldatmaca | 233 | 208 |
+| S | 🎬 Sinema | 229 | 227 |
+| W | 💰 Milyoner | 217 | 177 |
+| M | 🍲 Mutfak | 203 | 178 |
+| D | 🥇 Türkiye'de ilkler | 199 | 198 |
+| T | 🧑‍🎨 Kim bu? | 196 | 187 |
+| K | 🕵️ Sözel mantık | 178 | 168 |
+| A | 🚩 Bayraklar | 177 | 163 |
+| U | 🎞️ Yeşilçam | 168 | 167 |
+| a | 🐾 İlginç bilgiler | 168 | 165 |
+| b | 🔤 Anagram | 167 | 119 |
+| J | 😄 Emoji bulmaca | 163 | 123 |
+| Y | 📰 Gündem | 58 | 58 |
+| X | 🛠️ Meslek bulma | 50 | 0 |
 
 - **📍 Yöremiz** ayrı bir seçenek: Memleket sorularından Uşak, Afyonkarahisar, Kütahya, Denizli ve çevresi.
 - Memleket dağılımı dengesiz: illerde 20 ile 54 arası soru var (Bayburt, Iğdır, Kilis 20).
