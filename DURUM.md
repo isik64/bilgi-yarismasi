@@ -1,6 +1,6 @@
 # Bilgi Yarışması — Proje Durumu
 
-_Son güncelleme: 29 Kasım 2026 (akşam)_
+_Son güncelleme: 29 Kasım 2026 (gece)_
 
 > **Yeni oturuma not:** Bu dosyayı baştan sona oku. Kod değişiklikleri doğrudan `index.html` üzerinde yapılır ve `main` dalına gönderilir (GitHub Pages oradan yayınlar). Bir işe başlamadan önce kullanıcıdan onay al; "PLAN" bölümündeki sırayı izle.
 
@@ -40,7 +40,12 @@ _Son güncelleme: 29 Kasım 2026 (akşam)_
 ## Özellikler
 
 - Son soru çift puan (5+ soruluk oyunlarda).
-- Jokerler: her oyunda bir kez ✂️ 50:50 ve bir kez ⚡ 2x puan.
+- Jokerler: her oyunda bir kez ✂️ 50:50, ⚡ 2x puan ve 🎯 Bahis (puanın %25'i, `BET`; bilirse kazanır, bilemezse kaybeder).
+- 💎 Az bilinen bonusu: odada 3+ kişi varken `300*(1-bilen/oyuncu)` ek puan (x2 ve final çarpanından önce eklenir).
+- ⚡ Hızlı tur: süre olarak "⚡ 10 sn" seçilince soru sayısı 20'ye çıkar, yalnızca kısa sorular gelir (`okT`: soru ≤60, şıklar ≤22 karakter, K hariç).
+- 🧒 Çocuk (`KID`): `z===1&&c===1` sorular; Emoji, İlginç bilgiler, Meslek, Bayraklar 3 kat ağırlıklı (`KIDW`). Memleket, Tarih, Osmanlı, Din, Edebiyat, Sözel mantık, Mantık, İlkler, Gündem, Yeşilçam yok.
+- Oyun sırasında ✕ ile ayrılma (tekli, oda, eşli). Oda sahibi ayrılırsa oda kapanır (onayda uyarılır).
+- Odaya en fazla 30 kişi (`MAXP`).
 - Seri bonusu (üst üste doğrular).
 - Odada emoji tepkileri.
 - Oyun sonu ödülleri: 👑 Şampiyon, ⚡ Şimşek, 🎯 Keskin nişancı, 🔥 Alev alev, 🍀 Şans bir dahakine, 🥄 Tahta kaşık, 🌟 Takım oyuncusu.
@@ -135,6 +140,11 @@ python soru_araci.py index.html
 - Yarıda kalırsa aynı komut kaldığı yerden devam eder (`calisma/durum.json`).
 - Yeni bir iş için yeniden çalıştırmadan önce `calisma` klasörünü silmek ya da aracı yeni işe göre düzenlemek gerekir. Üretilecek kategoriler dosyanın başındaki `YENI` ve `BUYUT` sözlüklerinde.
 
+## 29 Kasım gecesi yapılanlar (kod)
+
+- 🚪 Ayrılma düğmesi, ⚡ Hızlı tur, 🧒 Çocuk modu, 🎯 Bahis jokeri, 💎 Az bilinen bonusu, odaya 30 kişi sınırı (ayrıntılar "Özellikler"de).
+- Jokerler artık oda sahibinde/tekli modda da her yeni oyunda sıfırlanıyor (önceden "Tekrar oyna" sonrası kullanılmış kalıyordu).
+
 ## 29 Kasım akşamı yapılanlar (kod)
 
 - **28 Kasım değişikliği:** Sözel mantıktan 125 karakterden uzun 133 soru silindi (211 → 78). `buildOrder(cat,n,t)`: karışık modda K yalnızca `t===30` iken gelir. `dailyOrder` havuzundan K çıkarıldı.
@@ -145,30 +155,17 @@ python soru_araci.py index.html
 
 Önce: oturuma `isik64/bilgi-yarismasi` için GitHub gönderme izni ver. Kod işleri Claude Code / plan limitinden yapılır.
 
-1. **🚪 Oyundan ayrılma düğmesi** (tekli, oda, eşli): oyun sırasında (soru, cevap ve geri sayım ekranlarında) ayrılmanın yolu yok, yalnızca lobide ← var.
-   - Üst çubuğa küçük bir "✕" düğmesi; basınca "Oyundan ayrılmak istiyor musun?" onayı.
-   - Oyuncu ayrılınca odadan düşer (`leaveRoom()` zaten var), ana menüye döner.
-   - Oda sahibi ayrılırsa oda herkes için kapanır (`roomRef.remove()`); onay penceresinde bu açıkça yazılmalı. Diğer telefonlarda "Oda sahibi ayrıldı" mesajı gösterilmeli.
+1. **🏆 Haftalık lider tablosu:** Günün Yarışması puanları `rooms/_lig_2026W49` gibi bir yolda; Pazartesi sıfırlanır.
+   - **Güvenlik:** mevcut kurallarla herkes bu yola yazıp silebilir (sahte puan, tabloyu silme). Yayına açılacaksa Firebase'de ayrı, sıkı bir kural yazılmalı.
 
-2. **⚡ Hızlı tur:** 10 sn, 20 soru, yalnızca kısa sorular (≤60 karakter; 7.054 soru uygun). Hız bonusu 10 sn'ye göre.
+2. **🤝 Takım modu** (oda): lobide 🔴/🔵 takım seçimi; oda sahibinde "🎲 Karıştır". Eşit olmayan takımlarda ortalama puan. Takımın hepsi doğruysa "🤝 Tam takım" bonusu.
 
-3. **🧒 Çocuk modu:** `z===1 && c===1` filtresi + emoji, hayvanlar, meslek, bayraklar ağırlıklı.
-
-4. **🥊 Rekabet modu** (oda):
+3. **🥊 Rekabet modu** (oda):
    - Her sorudan sonra tüm kategoriler arasından eşit olasılıkla rastgele 5 kategori sunulur (Karışık yok).
    - Herkes 8 sn içinde birine oy verir; kimse vermezse rastgele.
    - Sonuncu sıradaki oyuncunun oyu 1,5 sayılır.
    - Animasyon: kutularda yazı soluklaşır, her kutu oy yüzdesi kadar alttan su gibi dolar → seçilmeyenler küçülüp kaybolur.
    - Beraberlik: berabere kalanlar ortaya "ringe" çıkar, sırayla yanıp söner (önce yavaş sonra hızlanarak), birinde durur.
-
-5. **🤝 Takım modu** (oda): lobide 🔴/🔵 takım seçimi; oda sahibinde "🎲 Karıştır". Eşit olmayan takımlarda ortalama puan. Takımın hepsi doğruysa "🤝 Tam takım" bonusu.
-
-6. **🏆 Haftalık lider tablosu:** Günün Yarışması puanları `rooms/_lig_2026W49` gibi bir yolda; Pazartesi sıfırlanır.
-   - **Güvenlik:** mevcut kurallarla herkes bu yola yazıp silebilir (sahte puan, tabloyu silme). Yayına açılacaksa Firebase'de ayrı, sıkı bir kural yazılmalı.
-
-7. **Puanlama eklemeleri:** 🎯 bahis jokeri (puanın bir kısmı; bilirse 2 katı, bilemezse gider) ve az bilinen bonusu.
-
-8. **Odaya kişi sınırı** (örn. 30).
 
 ## Diğer olası adımlar
 
