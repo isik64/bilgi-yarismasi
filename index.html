@@ -548,7 +548,7 @@ function renderHome(){
   <div class="row2 dlrow">${(()=>{ let d=null; try{d=JSON.parse(store("by_daily_"+todayKey())||"null")}catch(e){} return `<button class="mode tile daily" id="bDaily"><span>📅</span><b>Günün Yarışması</b><small>${d?`Bugün: ${d.ok}/10 • ${d.s} puan. Tekrar oynayabilirsin, ilk sonuç sayılır.`:"Herkese bugün aynı 10 soru. Kim daha iyi?"}</small></button>`; })()}
   <button class="mode tile lig" id="bLig" ${mp?"":"disabled"}><span>🏆</span><b>Haftalık lig</b><small>Günün Yarışması puanları haftalık toplanır</small></button></div>
   ${joinErr?`<div class="err">${esc(joinErr)}</div>`:""}
-  <details class="how"><summary>Puanlama nasıl?</summary>Doğru cevap 500 puan, hızına göre +500'e kadar bonus. Üst üste doğrularda 🔥 seri bonusu (+100, +200, +300). Her oyunda bir kez <b>✂️ 50:50</b>, bir kez <b>⚡ 2x puan</b> ve bir kez <b>🎯 Bahis</b> jokeri (puanının dörtte birini ortaya koyarsın: bilirsen o kadar kazanırsın, bilemezsen kaybedersin). Odada 3+ kişiyle, az kişinin bildiği soruda <b>💎 Az bilinen</b> bonusu (+300'e kadar). <b>⚡ 10 sn</b> seçilirse hızlı tur: yalnızca kısa sorular. <b>🥊 Rekabet</b> modunda her sorudan önce 5 konu arasından oylama yapılır; sonuncunun oyu 1,5 sayılır. <b>🤝 Takım</b> modunda takım puanı üyelerin ortalamasıdır; takımdaki herkes doğru bilirse herkese <b>+200 tam takım</b> bonusu. <b>Son soru çift puanlı</b>, sona kadar her şey değişebilir! Odada emoji ile tepki verebilirsiniz. Daha önce çıkan sorular bu telefonda tekrar gelmez. Odayı kuran ayarları seçer; diğerleri 4 haneli kodla katılır. Odayı kuran telefonun ekranı oyun boyunca açık kalmalı.</details>
+  <details class="how"><summary>Puanlama nasıl?</summary>Doğru cevap 500 puan, hızına göre +500'e kadar bonus. Üst üste doğrularda 🔥 seri bonusu (+100, +200, +300). Her oyunda bir kez <b>✂️ 50:50</b>, bir kez <b>⚡ 2x puan</b> ve bir kez <b>🎯 Bahis</b> jokeri (puanının dörtte birini ortaya koyarsın: bilirsen o kadar kazanırsın, bilemezsen kaybedersin). Odada 3+ kişiyle, az kişinin bildiği soruda <b>💎 Az bilinen</b> bonusu (+300'e kadar). <b>⚡ 10 sn</b> seçilirse hızlı tur: yalnızca kısa sorular. <b>🥊 Rekabet</b> modunda her sorudan önce 5 konu arasından oylama yapılır; beraberlikte kura çekilir. <b>🤝 Takım</b> modunda takım puanı üyelerin ortalamasıdır; takımdaki herkes doğru bilirse herkese <b>+200 tam takım</b> bonusu. <b>Son soru çift puanlı</b>, sona kadar her şey değişebilir! Odada emoji ile tepki verebilirsiniz. Daha önce çıkan sorular bu telefonda tekrar gelmez. Odayı kuran ayarları seçer; diğerleri 4 haneli kodla katılır. Odayı kuran telefonun ekranı oyun boyunca açık kalmalı.</details>
   </div>`;
   app.querySelectorAll(".av").forEach(el=>el.onclick=()=>{sfx.tap();me.a=el.dataset.a;app.querySelectorAll(".av").forEach(x=>x.classList.toggle("on",x===el))});
   $("snd").onclick=()=>{SND.on=!SND.on;store("by_snd",SND.on?"1":"0");$("snd").textContent=SND.on?"🔊":"🔇";sfx.tap()};
@@ -691,9 +691,6 @@ function startVote(i){
   clearTimeout(H.timer); S.qn=i; S.phase="vote"; S.dist=null; delete S.nextAt; H.votes={}; S.vac=0; S.vres=null;
   const cands=CATS.map(c=>c[0]).filter(c=>!["ALL","YORE","KID"].includes(c)&&(FLAGS_OK||c!=="A")&&(c!=="K"||S.set.t===30)&&catPool(c).length>=5);
   S.vote=shuffle(cands).slice(0,5);
-  // sonuncu sıradaki oyuncu(lar)ın oyu 1,5 sayılır (herkes eşitse yok)
-  S.vlast=null; const ids=[...H.present].filter(id=>S.sc[id]);
-  if(i>0&&ids.length>=2){ const sc=ids.map(id=>S.sc[id].s), mn=Math.min(...sc); if(Math.max(...sc)>mn) S.vlast=ids.filter(id=>S.sc[id].s===mn); }
   for(const id in S.sc){ S.sc[id].r=null; S.sc[id].prev=S.sc[id].s; }
   S.vend=Date.now()+VOTE_MS; H.timer=setTimeout(endVote,VOTE_MS+300);
   broadcast(); render();
@@ -702,7 +699,7 @@ function maybeEndVote(){ if(!S||S.phase!=="vote") return; for(const id of H.pres
 function endVote(){
   if(!S||S.phase!=="vote") return; clearTimeout(H.timer);
   const w=S.vote.map(()=>0);
-  for(const id of H.present){ const c=H.votes[id]; if(c==null) continue; w[c]+=S.vlast&&S.vlast.includes(id)?1.5:1; }
+  for(const id of H.present){ const c=H.votes[id]; if(c==null) continue; w[c]++; }
   const mx=Math.max(...w), tie=w.map((x,i)=>x===mx?i:-1).filter(i=>i>=0); // kimse oy vermezse 5'i birden berabere: rastgele
   const win=tie[Math.floor(Math.random()*tie.length)];
   const pool=catPool(S.vote[win]); S.order[S.qn]=(pickQ(pool.length?pool:Q.map((q,i)=>i),1,H.used))[0];
@@ -721,11 +718,11 @@ const catLbl=c=>{ const t=(CATS.find(x=>x[0]===c)||["",c])[1]; const i=t.indexOf
 const fmtW=x=>String(x).replace(".",",");
 function voteBoxes(mine){ return `<div class="vgrid" id="vg">${S.vote.map((c,i)=>{ const [e,n]=catLbl(c); return `<button class="vbox ${mine===i?"mine":""}" data-v="${i}"><i class="vf"></i><span class="ve">${e}</span><b>${esc(n)}</b><small class="vp"></small></button>`; }).join("")}</div>`; }
 function drawVote(){
-  const mine=L.vote&&L.vote.gid===S.gid&&L.vote.q===S.qn?L.vote.c:null, last=S.vlast&&S.vlast.includes(myPeer);
+  const mine=L.vote&&L.vote.gid===S.gid&&L.vote.q===S.qn?L.vote.c:null;
   app.innerHTML=`<div class="enter">
   <div class="hud">${quitBtn()}<div class="pill2">${S.qn+1}<small> / ${S.total}</small></div><div class="tag">🥊 Oylama</div><div class="pill2 gold">⭐ ${myScore().s}</div></div>
   <h2 class="vt">Sıradaki konuyu seç!</h2>
-  <p class="sub" style="text-align:center;margin-bottom:4px">${last?"💪 Sonuncusun: senin oyun <b>1,5</b> sayılır!":"En çok oyu alan konu gelir. Beraberlikte kura çekilir."}</p>
+  <p class="sub" style="text-align:center;margin-bottom:4px">En çok oyu alan konu gelir. Beraberlikte kura çekilir.</p>
   ${voteBoxes(mine)}
   <div class="nxbar"><i id="vb"></i></div><div class="wait" id="vac">${S.vac||0}/${S.pc||1} kişi oy verdi</div></div>`;
   app.querySelectorAll(".vbox").forEach(b=>b.addEventListener("pointerdown",e=>{e.preventDefault();castVote(+b.dataset.v)}));
