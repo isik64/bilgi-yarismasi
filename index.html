@@ -275,6 +275,9 @@ details.how summary{cursor:pointer;font-weight:800;color:#fff}
 .vbox.lit .ve,.vbox.lit b{opacity:1}
 .vbox.win{transform:scale(1.2);box-shadow:inset 0 0 0 3px var(--gold),0 0 36px rgba(255,200,61,.85)}
 .vbox.win .ve,.vbox.win b{opacity:1}
+.dlrow{margin-top:12px}.dlrow .tile{margin:0}
+.lig{background:linear-gradient(120deg,rgba(90,149,255,.14),rgba(242,207,115,.1));border-color:rgba(242,207,115,.3)}
+.tile:disabled{opacity:.45}
 .daily{width:100%;margin:12px 0 0;background:linear-gradient(120deg,rgba(255,191,63,.22),rgba(255,106,125,.18));border-color:rgba(255,191,63,.5)}
 .newrec{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:12px;background:var(--gold);color:#2b1a00;font-weight:900}
 .logo{text-align:center;margin:-34px 0 6px}.logo img{width:min(68vw,270px);height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45));animation:logoIn .7s cubic-bezier(.2,1.4,.4,1) both}
@@ -302,7 +305,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,207,115,.15)}
 .av{background:rgba(255,255,255,.04);border:1px solid transparent}
 .av.on{border-color:var(--gold);background:rgba(242,207,115,.12);box-shadow:0 0 16px -6px rgba(242,207,115,.6)}
 .mt b,.tile b{font-weight:800;letter-spacing:-.2px}
-.daily{background:linear-gradient(120deg,rgba(242,207,115,.16),rgba(122,42,110,.14));border-color:rgba(242,207,115,.4)}
+.daily{width:auto;margin:0;background:linear-gradient(120deg,rgba(242,207,115,.16),rgba(122,42,110,.14));border-color:rgba(242,207,115,.4)}
 .code{background:linear-gradient(180deg,#fbe7a8,#d9a43c);-webkit-background-clip:text;background-clip:text}
 .hero{font-weight:800;letter-spacing:-.8px}
 /* soru */
@@ -527,7 +530,7 @@ const plain=o=>JSON.parse(JSON.stringify(o));
 
 // ================= ANA EKRAN =================
 function renderHome(){
-  view="home"; renderKey=""; lastPhase=""; cancelAnimationFrame(raf); DU=null;
+  if(view!=="home") scrollTo(0,0); view="home"; renderKey=""; lastPhase=""; cancelAnimationFrame(raf); DU=null;
   const mp=!!db&&fbOnline, conn=connText();
   app.innerHTML=`<div class="enter">
   <div class="topbar"><span></span><button class="icon" id="snd">${SND.on?"🔊":"🔇"}</button></div>
@@ -542,8 +545,8 @@ function renderHome(){
   <div class="row2">
     <button class="mode tile" id="bSolo"><span>🙋</span><b>Tekli Mod</b><small>Kendini dene, rekorunu kır</small></button>
     <button class="mode tile" id="bDuel"><span>⚔️</span><b>Karşı Karşıya</b><small>Tek telefonda iki kişi, yüz yüze düello</small></button></div>
-  ${(()=>{ let d=null; try{d=JSON.parse(store("by_daily_"+todayKey())||"null")}catch(e){} return `<button class="mode tile daily" id="bDaily"><span>📅</span><b>Günün Yarışması</b><small>${d?`Bugünkü sonucun: ${d.ok}/10 • ${d.s} puan. Tekrar oynayabilirsin (ilk sonuç sayılır).`:"Herkese bugün aynı 10 soru. Skorunu paylaş, kim daha iyi?"}</small></button>`; })()}
-  <button class="btn sec" id="bLig" ${mp?"":"disabled"}>🏆 Haftalık lig</button>
+  <div class="row2 dlrow">${(()=>{ let d=null; try{d=JSON.parse(store("by_daily_"+todayKey())||"null")}catch(e){} return `<button class="mode tile daily" id="bDaily"><span>📅</span><b>Günün Yarışması</b><small>${d?`Bugün: ${d.ok}/10 • ${d.s} puan. Tekrar oynayabilirsin, ilk sonuç sayılır.`:"Herkese bugün aynı 10 soru. Kim daha iyi?"}</small></button>`; })()}
+  <button class="mode tile lig" id="bLig" ${mp?"":"disabled"}><span>🏆</span><b>Haftalık lig</b><small>Günün Yarışması puanları haftalık toplanır</small></button></div>
   ${joinErr?`<div class="err">${esc(joinErr)}</div>`:""}
   <details class="how"><summary>Puanlama nasıl?</summary>Doğru cevap 500 puan, hızına göre +500'e kadar bonus. Üst üste doğrularda 🔥 seri bonusu (+100, +200, +300). Her oyunda bir kez <b>✂️ 50:50</b>, bir kez <b>⚡ 2x puan</b> ve bir kez <b>🎯 Bahis</b> jokeri (puanının dörtte birini ortaya koyarsın: bilirsen o kadar kazanırsın, bilemezsen kaybedersin). Odada 3+ kişiyle, az kişinin bildiği soruda <b>💎 Az bilinen</b> bonusu (+300'e kadar). <b>⚡ 10 sn</b> seçilirse hızlı tur: yalnızca kısa sorular. <b>🥊 Rekabet</b> modunda her sorudan önce 5 konu arasından oylama yapılır; sonuncunun oyu 1,5 sayılır. <b>🤝 Takım</b> modunda takım puanı üyelerin ortalamasıdır; takımdaki herkes doğru bilirse herkese <b>+200 tam takım</b> bonusu. <b>Son soru çift puanlı</b>, sona kadar her şey değişebilir! Odada emoji ile tepki verebilirsiniz. Daha önce çıkan sorular bu telefonda tekrar gelmez. Odayı kuran ayarları seçer; diğerleri 4 haneli kodla katılır. Odayı kuran telefonun ekranı oyun boyunca açık kalmalı.</details>
   </div>`;
@@ -869,6 +872,7 @@ function phaseFx(){
 }
 function draw(){
   cancelAnimationFrame(raf); (L.vt||[]).forEach(clearTimeout); L.vt=[];
+  if(S.phase!==L.dph){ L.dph=S.phase; scrollTo(0,0); }
   if(S.phase==="vote") return drawVote();
   if(S.phase==="vpick") return drawVPick();
   if(S.phase==="lobby") return drawLobby();
@@ -1024,12 +1028,13 @@ function leagueRows(v){
     .filter(r=>r.k>0).sort((a,b)=>b.s-a.s);
 }
 async function renderLeague(){
-  view="league"; cancelAnimationFrame(raf); const cf=$("conf"); if(cf) cf.innerHTML="";
+  view="league"; cancelAnimationFrame(raf); scrollTo(0,0); const cf=$("conf"); if(cf) cf.innerHTML="";
   app.innerHTML=`<div class="card waitcard enter" style="margin-top:40px"><span class="dots">Lig yükleniyor</span></div>`;
   const now=new Date(), wk=weekKey(now), pk=weekKey(new Date(now.getTime()-7*864e5)), me_=devId();
   let cur=[], prev=[], err="";
-  try{ const [a,b]=await Promise.all([db.ref("rooms/_lig_"+wk).get(),db.ref("rooms/_lig_"+pk).get()]); cur=leagueRows(a.val()); prev=leagueRows(b.val()); }
-  catch(e){ err="Lig yüklenemedi. İnternet bağlantını kontrol et."; }
+  const rd=k=>Promise.race([db.ref("rooms/_lig_"+k).once("value"),new Promise((_,no)=>setTimeout(()=>no(new Error("zaman aşımı")),10000))]);
+  try{ const [a,b]=await Promise.all([rd(wk),rd(pk)]); cur=leagueRows(a.val()); prev=leagueRows(b.val()); }
+  catch(e){ err="Lig yüklenemedi. İnternet bağlantını kontrol et. ("+String(e&&(e.code||e.message)||e).slice(0,80)+")"; }
   if(view!=="league") return;
   const champ=prev[0], myI=cur.findIndex(r=>r.id===me_), show=cur.slice(0,30);
   const row=(r,i)=>`<li class="${r.id===me_?"me":""}"><span class="rk">${i+1}</span><span class="e">${esc(r.a)}</span><span class="n">${champ&&r.id===champ.id?"👑 ":""}${esc(r.n)}${r.id===me_?" (sen)":""}</span><small class="lgk">📅${r.k}</small><span class="p">${r.s}</span></li>`;
@@ -1045,7 +1050,7 @@ async function renderLeague(){
 
 // ================= EŞLİ MOD (tek telefonda düello) =================
 function duelSetup(){
-  view="duelsetup"; cancelAnimationFrame(raf);
+  if(view!=="duelsetup") scrollTo(0,0); view="duelsetup"; cancelAnimationFrame(raf);
   if(!DP[0].n) DP[0].n=me.n||"Oyuncu 1"; if(!DP[0].a) DP[0].a=me.a;
   if(DP[1].a===DP[0].a) DP[1].a=AV.find(a=>a!==DP[0].a);
   const avRow=pi=>`<div class="avs">${AV.map(a=>`<div class="av ${a===DP[pi].a?"on":""}" data-p="${pi}" data-a="${a}">${a}</div>`).join("")}</div>`;
